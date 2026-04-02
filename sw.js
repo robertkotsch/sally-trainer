@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sally-v1.6';
+const CACHE_NAME = 'sally-v1.7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -8,7 +8,15 @@ const ASSETS_TO_CACHE = [
   './icon.svg',
   './favicon.png',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './fonts/bebas-0.woff2',
+  './fonts/bebas-1.woff2',
+  './fonts/dm-mono-2.woff2',
+  './fonts/dm-mono-3.woff2',
+  './fonts/dm-mono-4.woff2',
+  './fonts/dm-mono-5.woff2',
+  './fonts/dm-mono-6.woff2',
+  './fonts/dm-mono-7.woff2'
 ];
 
 // Install Event: Safe Pre-caching
