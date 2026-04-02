@@ -119,7 +119,6 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
   padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   transition: background 0.3s, color 0.3s;
 }
@@ -141,6 +140,15 @@ h1 {
   text-transform: uppercase;
 }
 
+.app-wrap {
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 /* TAB NAV */
 .tab-nav {
   display: flex;
@@ -149,7 +157,6 @@ h1 {
   overflow: hidden;
   margin-bottom: 24px;
   width: 100%;
-  max-width: 540px;
 }
 .tab-btn {
   flex: 1;
@@ -170,7 +177,7 @@ h1 {
 .tab-btn[aria-selected="true"] { background: var(--surface2); color: var(--text); }
 
 /* PANELS */
-.panel { display: none; width: 100%; max-width: 540px; flex-direction: column; align-items: center; }
+.panel { display: none; width: 100%; flex-direction: column; align-items: stretch; }
 .panel.active { display: flex; }
 
 /* COMMAND BOX */
