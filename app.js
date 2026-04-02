@@ -19,6 +19,57 @@ const vibrate = (pattern) => {
   }
 };
 
+// ─── Theme Management ─────────────────────────────────────────────────────
+const themeToggle = document.getElementById('theme-toggle');
+const THEMES = ['auto', 'light', 'dark'];
+let currentTheme = localStorage.getItem('sallyTheme') || 'auto';
+
+const THEME_ICONS = {
+  auto: '🌗',
+  light: '☀️',
+  dark: '🌙'
+};
+
+const applyTheme = (theme) => {
+  if (theme === 'auto') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+  
+  if (themeToggle) {
+    themeToggle.textContent = THEME_ICONS[theme];
+    themeToggle.setAttribute('aria-label', `Theme: ${theme}`);
+    themeToggle.setAttribute('title', `Theme: ${theme.charAt(0).toUpperCase() + theme.slice(1)}`);
+  }
+  
+  const darkMeta = document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]');
+  const lightMeta = document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: light)"]');
+  
+  if (theme === 'dark') {
+    if (darkMeta) darkMeta.removeAttribute('media');
+    if (lightMeta) lightMeta.setAttribute('media', 'not all');
+  } else if (theme === 'light') {
+    if (lightMeta) lightMeta.removeAttribute('media');
+    if (darkMeta) darkMeta.setAttribute('media', 'not all');
+  } else {
+    if (darkMeta) darkMeta.setAttribute('media', '(prefers-color-scheme: dark)');
+    if (lightMeta) lightMeta.setAttribute('media', '(prefers-color-scheme: light)');
+  }
+};
+
+if (themeToggle) {
+  themeToggle.addEventListener('click', () => {
+    let idx = THEMES.indexOf(currentTheme);
+    idx = (idx + 1) % THEMES.length;
+    currentTheme = THEMES[idx];
+    localStorage.setItem('sallyTheme', currentTheme);
+    applyTheme(currentTheme);
+  });
+}
+
+applyTheme(currentTheme);
+
 // ─── Audio Engine ─────────────────────────────────────────────────────────
 let audioEnabled = false;
 let audioMode = 'beep'; // 'beep' | 'voice'
@@ -187,6 +238,13 @@ let c_idx = -1;
 let c_countdownMs = 0;
 let c_countingDown = false;
 
+let c_currentPct = 0;
+let c_highscore = parseFloat(localStorage.getItem('sallyHighscorePct') || '0');
+const updateHighscoreDisplay = () => {
+  const el = document.getElementById('c-highscore');
+  if (el) el.textContent = 'BEST: ' + Math.floor(c_highscore) + '%';
+};
+
 // DOM Cache for Challenge
 const cDOM = {};
 
@@ -247,9 +305,11 @@ const cLoop = (ts) => {
   }
   
   const elapsed = ((ts - c_start) / 1000);
+  c_currentPct = Math.min(100, (elapsed / C_TOTAL) * 100);
   cDOM.elapsed.textContent = fmt(elapsed);
   cDOM.remain.textContent  = fmt(C_TOTAL - elapsed);
-  cDOM.prog.style.width    = Math.min(100, (elapsed / C_TOTAL) * 100) + '%';
+  cDOM.prog.style.width    = c_currentPct + '%';
+  cDOM.progPct.textContent = Math.round(c_currentPct) + '%';
 
   let acc = 0, idx = -1, cueStart = 0;
   for (let i = 0; i < C_SEQ.length; i++) {
@@ -305,12 +365,21 @@ const cFinish = (survived) => {
   c_pauseTime = null;
   c_elapsedOffset = 0;
   
-  const doneReps = cGetReps();
+  const doneReps = survived ? 30 : cGetReps();
+  if (survived) c_currentPct = 100;
+  
+  if (c_currentPct > c_highscore) {
+    c_highscore = c_currentPct;
+    localStorage.setItem('sallyHighscorePct', c_highscore);
+    updateHighscoreDisplay();
+  }
+  
   cUpdateDots(survived ? 30 : doneReps);
   
   document.getElementById('c-startBtn').disabled = false;
   document.getElementById('c-pauseBtn').style.display = 'none';
-  document.getElementById('c-resetBtn').style.display = 'none';
+  document.getElementById('c-deathBtn').style.display = 'none';
+  document.getElementById('c-resetBtn').style.display = 'inline-block';
   
   document.getElementById('c-fin-title').textContent = survived ? 'DONE!' : 'TAPPED OUT';
   document.getElementById('c-fin-title').style.color = survived ? 'var(--up)' : 'var(--down)';
@@ -349,7 +418,8 @@ const cStart = () => {
   document.getElementById('c-startBtn').disabled = true;
   document.getElementById('c-pauseBtn').textContent = 'Pause';
   document.getElementById('c-pauseBtn').style.display = 'inline-block';
-  document.getElementById('c-resetBtn').style.display = 'inline-block';
+  document.getElementById('c-deathBtn').style.display = 'inline-block';
+  document.getElementById('c-resetBtn').style.display = 'none';
   
   c_raf = requestAnimationFrame(executeChallengeCountdown);
 };
@@ -370,11 +440,36 @@ const cPause = () => {
   }
 };
 
-const cReset = () => {
-  if (c_running && !c_paused && confirm("Are you sure you want to tap out?")) {
+const cDeath = () => {
+  if (c_running && !c_countingDown) {
     cFinish(false);
+  }
+};
+
+const cReset = () => {
+  if (c_running && !c_paused && confirm("Are you sure you want to stop? (No best progress will be saved)")) {
+    c_running = false; 
+    c_paused = false;
+    c_countingDown = false;
+    cancelAnimationFrame(c_raf); 
+    c_idx = -1; 
+    c_start = null;
+    document.getElementById('c-startBtn').disabled = false;
+    document.getElementById('c-pauseBtn').style.display = 'none';
+    document.getElementById('c-deathBtn').style.display = 'none';
+    document.getElementById('c-resetBtn').style.display = 'none';
+    cUpdateDots(0);
+    setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', 'rest', 'READY', 'Bring Sally Up');
+    cDOM.reps.textContent = '0 / 30';
+    cDOM.elapsed.textContent = '0:00';
+    cDOM.remain.textContent = fmt(C_TOTAL);
+    cDOM.prog.style.width = '0%';
+    cDOM.progPct.textContent = '0%';
+    c_currentPct = 0;
     return;
   }
+  
+  if (c_running && !c_paused) return; // cancelled confirm
   
   c_running = false; 
   c_paused = false;
@@ -393,6 +488,7 @@ const cReset = () => {
   cDOM.remain.textContent  = fmt(C_TOTAL);
   cDOM.reps.textContent    = '0 / 30';
   cDOM.prog.style.width    = '0%';
+  cDOM.progPct.textContent = '0%';
   cDOM.cdown.style.transform = 'scaleX(1)';
   cDOM.next.textContent    = '\u00a0';
   
@@ -695,6 +791,7 @@ const tHardReset = () => {
   setBoxState('t-box', 't-lbl', 't-sub', 't-cdown', '', 'READY', 'Configure and press Start');
   tDOM.elapsed.textContent  = '0:00';
   tDOM.prog.style.width     = '0%';
+  tDOM.progPct.textContent  = '0%';
   tDOM.cdown.style.transform = 'scaleX(1)';
   tDOM.next.textContent     = '\u00a0';
 };
@@ -749,10 +846,12 @@ const tLoop = (ts) => {
   }
   
   const elapsed = (ts - t_start) / 1000;
+  const progPct = Math.min(100, (elapsed / t_total) * 100);
 
   tDOM.elapsed.textContent  = fmt(elapsed);
   tDOM.remain.textContent   = fmt(t_total - elapsed);
-  tDOM.prog.style.width     = Math.min(100, (elapsed / t_total) * 100) + '%';
+  tDOM.prog.style.width     = progPct + '%';
+  tDOM.progPct.textContent  = Math.round(progPct) + '%';
 
   let acc = 0, idx = -1, cueStart = 0;
   for (let i = 0; i < t_seq.length; i++) {
@@ -875,6 +974,7 @@ document.addEventListener("DOMContentLoaded", () => {
   cDOM.elapsed = document.getElementById('c-elapsed');
   cDOM.remain = document.getElementById('c-remain');
   cDOM.prog = document.getElementById('c-prog');
+  cDOM.progPct = document.getElementById('c-prog-pct');
   cDOM.reps = document.getElementById('c-reps');
   cDOM.next = document.getElementById('c-next');
   cDOM.cdown = document.getElementById('c-cdown');
@@ -882,6 +982,7 @@ document.addEventListener("DOMContentLoaded", () => {
   tDOM.elapsed = document.getElementById('t-elapsed');
   tDOM.remain = document.getElementById('t-remain');
   tDOM.prog = document.getElementById('t-prog');
+  tDOM.progPct = document.getElementById('t-prog-pct');
   tDOM.sets = document.getElementById('t-sets');
   tDOM.next = document.getElementById('t-next');
   tDOM.cdown = document.getElementById('t-cdown');
@@ -934,6 +1035,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Challenge Control wiring
   document.getElementById('c-startBtn').addEventListener('click', cStart);
   document.getElementById('c-pauseBtn').addEventListener('click', cPause);
+  document.getElementById('c-deathBtn').addEventListener('click', cDeath);
   document.getElementById('c-resetBtn').addEventListener('click', cReset);
 
   // Training Control wiring
@@ -950,6 +1052,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Tab switching ARIA implementation
   const tabs = document.querySelectorAll('[role="tab"]');
   const panels = document.querySelectorAll('[role="tabpanel"]');
+  
+  updateHighscoreDisplay();
 
   const switchTab = (idToActivate) => {
     tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
@@ -969,5 +1073,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // initial load
   cReset();
   selectDrill('iso');
-  updateAudioBtns();
+  // Service Worker Registration
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => console.log('[Service Worker] Registered', reg.scope))
+        .catch((err) => console.log('[Service Worker] Registration failed', err));
+    });
+  }
 });

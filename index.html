@@ -29,6 +29,7 @@
 <body>
 
 <a href="#main-content" class="skip-link">Skip to main content</a>
+<button id="theme-toggle" class="theme-toggle" aria-label="Theme: Auto" title="Theme: Auto">🌗</button>
 
 <div class="flash" id="flash"></div>
 
@@ -54,6 +55,13 @@
       <div class="next-lbl" id="c-next">&nbsp;</div>
     </div>
   
+    <div class="pct-wrap">
+      <div class="main-pct" id="c-prog-pct" aria-hidden="true">0%</div>
+      <div class="pct-highscore-wrap">
+        <div class="pct-highscore" id="c-highscore">BEST: 0</div>
+      </div>
+    </div>
+
     <div class="prog-track" role="progressbar" aria-label="Challenge Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="prog-fill" id="c-prog"></div>
     </div>
@@ -74,6 +82,7 @@
     <div class="btn-row">
       <button class="btn btn-go"  id="c-startBtn">Start</button>
       <button class="btn btn-pause" id="c-pauseBtn" style="display:none;">Pause</button>
+      <button class="btn btn-death" id="c-deathBtn" style="display:none;">☠️ DEATH</button>
       <button class="btn btn-off" id="c-resetBtn" style="display:none;">Reset</button>
       <button class="btn btn-off" id="c-audioBtn" aria-label="Toggle audio">🔇</button>
     </div>
@@ -100,6 +109,10 @@
       <div class="next-lbl" id="t-next">&nbsp;</div>
     </div>
   
+    <div class="pct-wrap">
+      <div class="main-pct" id="t-prog-pct" aria-hidden="true">0%</div>
+    </div>
+
     <div class="prog-track" role="progressbar" aria-label="Training Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="prog-fill" id="t-prog"></div>
     </div>
