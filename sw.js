@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sally-v1.3';
+const CACHE_NAME = 'sally-v1.4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -54,14 +54,26 @@ self.addEventListener('fetch', (event) => {
       // Otherwise, fetch from network
       return fetch(event.request)
         .then((networkResponse) => {
-          // If the request was successful, clone and cache it (optional but good for fonts)
-          if (networkResponse && networkResponse.status === 200) {
+          let response = networkResponse;
+          
+          // Fix for Safari: "Response served by service worker has redirections"
+          if (response.redirected) {
+            const cleanResponse = new Response(response.body, {
+              headers: response.headers,
+              status: response.status,
+              statusText: response.statusText,
+            });
+            response = cleanResponse;
+          }
+
+          // If the request was successful, clone and cache it
+          if (response && response.status === 200) {
             return caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, networkResponse.clone());
-              return networkResponse;
+              cache.put(event.request, response.clone());
+              return response;
             });
           }
-          return networkResponse;
+          return response;
         })
         .catch(() => {
           // Fallback if network fails and not in cache
