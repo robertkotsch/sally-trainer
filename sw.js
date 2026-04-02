@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sally-v1.7';
+const CACHE_NAME = 'sally-v1.8';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -19,6 +19,22 @@ const ASSETS_TO_CACHE = [
   './fonts/dm-mono-7.woff2'
 ];
 
+// Helper to fix Safari "Response served by service worker has redirections"
+function createCleanResponse(response) {
+  if (response.redirected && response.status !== 0) {
+    try {
+      return new Response(response.body, {
+        headers: response.headers,
+        status: response.status,
+        statusText: response.statusText,
+      });
+    } catch (e) {
+      console.warn('[Service Worker] Failed to clean response', e);
+    }
+  }
+  return response;
+}
+
 // Install Event: Safe Pre-caching
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -28,7 +44,8 @@ self.addEventListener('install', (event) => {
         try {
           const res = await fetch(asset, { cache: 'reload' });
           if (res && res.status === 200) {
-            await cache.put(asset, res.clone());
+            const cleanRes = createCleanResponse(res.clone());
+            await cache.put(asset, cleanRes);
           }
         } catch (e) {
           console.warn('[Service Worker] Asset failed to cache:', asset, e);
@@ -79,19 +96,8 @@ self.addEventListener('fetch', (event) => {
         .then((networkResponse) => {
           let finalResponse = networkResponse;
           
-          // Fix for Safari: "Response served by service worker has redirections"
-          // We must ensure the status is valid natively (>0) before creating a new Response.
-          if (finalResponse.redirected && finalResponse.status !== 0) {
-            try {
-              finalResponse = new Response(finalResponse.body, {
-                headers: finalResponse.headers,
-                status: finalResponse.status,
-                statusText: finalResponse.statusText,
-              });
-            } catch (e) {
-              console.warn('[Service Worker] Failed to clean redirected response', e);
-            }
-          }
+          // Fix for Safari: Clean redirection from the response before serving or caching it
+          finalResponse = createCleanResponse(finalResponse);
 
           // If the request was successful, clone and cache it
           if (finalResponse && finalResponse.status === 200) {
