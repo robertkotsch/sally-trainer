@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sally-v1.4';
+const CACHE_NAME = 'sally-v1.5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -44,6 +44,12 @@ self.addEventListener('fetch', (event) => {
   // Only handle GET requests
   if (event.request.method !== 'GET') return;
 
+  // Bypass cross-origin requests completely. 
+  // This prevents Safari from crashing on third-party redirects or opaque tracking responses.
+  if (!event.request.url.startsWith(self.location.origin)) {
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((response) => {
       // Return cached version if found
@@ -54,30 +60,33 @@ self.addEventListener('fetch', (event) => {
       // Otherwise, fetch from network
       return fetch(event.request)
         .then((networkResponse) => {
-          let response = networkResponse;
+          let finalResponse = networkResponse;
           
           // Fix for Safari: "Response served by service worker has redirections"
-          if (response.redirected) {
-            const cleanResponse = new Response(response.body, {
-              headers: response.headers,
-              status: response.status,
-              statusText: response.statusText,
-            });
-            response = cleanResponse;
+          // We must ensure the status is valid natively (>0) before creating a new Response.
+          if (finalResponse.redirected && finalResponse.status !== 0) {
+            try {
+              finalResponse = new Response(finalResponse.body, {
+                headers: finalResponse.headers,
+                status: finalResponse.status,
+                statusText: finalResponse.statusText,
+              });
+            } catch (e) {
+              console.warn('[Service Worker] Failed to clean redirected response', e);
+            }
           }
 
           // If the request was successful, clone and cache it
-          if (response && response.status === 200) {
+          if (finalResponse && finalResponse.status === 200) {
             return caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, response.clone());
-              return response;
+              cache.put(event.request, finalResponse.clone());
+              return finalResponse;
             });
           }
-          return response;
+          return finalResponse;
         })
         .catch(() => {
           // Fallback if network fails and not in cache
-          // You could return a custom offline page here if you have one
         });
     })
   );
