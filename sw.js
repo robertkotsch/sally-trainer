@@ -1,11 +1,14 @@
-const CACHE_NAME = 'sally-v1.2';
+const CACHE_NAME = 'sally-v1.3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './favicon.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 // Install Event: Pre-cache static assets
