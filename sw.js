@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sally-v1.5';
+const CACHE_NAME = 'sally-v1.6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -11,12 +11,21 @@ const ASSETS_TO_CACHE = [
   './icon-512.png'
 ];
 
-// Install Event: Pre-cache static assets
+// Install Event: Safe Pre-caching
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Pre-caching static assets');
-      return cache.addAll(ASSETS_TO_CACHE);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      console.log('[Service Worker] Pre-caching static assets safely');
+      for (const asset of ASSETS_TO_CACHE) {
+        try {
+          const res = await fetch(asset, { cache: 'reload' });
+          if (res && res.status === 200) {
+            await cache.put(asset, res.clone());
+          }
+        } catch (e) {
+          console.warn('[Service Worker] Asset failed to cache:', asset, e);
+        }
+      }
     })
   );
   self.skipWaiting();
