@@ -71,8 +71,8 @@ if (themeToggle) {
 applyTheme(currentTheme);
 
 // ─── Audio Engine ─────────────────────────────────────────────────────────
-let audioEnabled = false;
-let audioMode = 'beep'; // 'beep' | 'voice'
+let audioEnabled = localStorage.getItem('sallyAudioEnabled') === 'false' ? false : true;
+let audioMode = localStorage.getItem('sallyAudioMode') || 'beep'; // 'beep' | 'voice'
 let audioCtx = null;
 
 const getAudioCtx = () => {
@@ -162,6 +162,8 @@ const cycleAudio = () => {
     audioEnabled = false;
   }
   updateAudioBtns();
+  localStorage.setItem('sallyAudioEnabled', audioEnabled);
+  localStorage.setItem('sallyAudioMode', audioMode);
 };
 
 // ─── DOM Helpers ──────────────────────────────────────────────────────────
@@ -402,6 +404,7 @@ const cStart = () => {
     c_paused = false;
     c_start = performance.now() - c_elapsedOffset;
     document.getElementById('c-pauseBtn').textContent = 'Pause';
+    try { getAudioCtx().resume(); } catch(e) {}
     c_raf = requestAnimationFrame(cLoop);
     return;
   }
@@ -419,7 +422,9 @@ const cStart = () => {
   document.getElementById('c-pauseBtn').textContent = 'Pause';
   document.getElementById('c-pauseBtn').style.display = 'inline-block';
   document.getElementById('c-deathBtn').style.display = 'inline-block';
-  document.getElementById('c-resetBtn').style.display = 'none';
+  document.getElementById('c-resetBtn').style.display = 'inline-block';
+  
+  try { getAudioCtx().resume(); } catch(e) {}
   
   c_raf = requestAnimationFrame(executeChallengeCountdown);
 };
@@ -922,6 +927,7 @@ const tStart = () => {
     t_paused = false;
     t_start = performance.now() - t_elapsedOffset;
     document.getElementById('t-pauseBtn').textContent = 'Pause';
+    try { getAudioCtx().resume(); } catch(e) {}
     t_raf = requestAnimationFrame(tLoop);
     return;
   }
@@ -943,6 +949,8 @@ const tStart = () => {
   document.getElementById('t-pauseBtn').textContent = 'Pause';
   document.getElementById('t-pauseBtn').style.display = 'inline-block';
   document.getElementById('t-resetBtn').style.display = 'inline-block';
+  
+  try { getAudioCtx().resume(); } catch(e) {}
   
   const sets = countSets(t_seq);
   buildSeqTrack(t_seq, 't-seq');
@@ -1071,6 +1079,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // initial load
+  updateAudioBtns();
   cReset();
   selectDrill('iso');
   // Service Worker Registration
