@@ -1,550 +1,155 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bring Sally Up – Trainer</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap');
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-  --bg:      #f4f4f5;
-  --surface: #ffffff;
-  --surface2:#e4e4e7;
-  --border:  #d1d5db;
-  --up:      #059669;
-  --down:    #dc2626;
-  --hold:    #d97706;
-  --dead:    #2563eb;
-  --rest:    #6b7280;
-  --text:    #111111;
-  --muted:   #555555;
-  --muted2:  #9ca3af;
-}
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'DM Mono', monospace;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 24px 16px 48px;
-}
-
-h1 {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(2.2rem, 8vw, 4rem);
-  letter-spacing: 0.08em;
-  text-align: center;
-  line-height: 1;
-  margin-bottom: 4px;
-}
-.subtitle {
-  font-size: 0.78rem;
-  color: var(--text);
-  letter-spacing: 0.18em;
-  text-align: center;
-  margin-bottom: 24px;
-  text-transform: uppercase;
-}
-
-/* TAB NAV */
-.tab-nav {
-  display: flex;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  overflow: hidden;
-  margin-bottom: 24px;
-  width: 100%;
-  max-width: 540px;
-}
-.tab-btn {
-  flex: 1;
-  padding: 11px 8px;
-  font-family: 'DM Mono', monospace;
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  background: transparent;
-  color: var(--muted);
-  border: none;
-  border-right: 1px solid var(--border);
-  cursor: pointer;
-  transition: all 0.15s;
-  font-weight: 600;
-}
-.tab-btn:last-child { border-right: none; }
-.tab-btn.active { background: var(--surface2); color: var(--text); }
-
-/* PANELS */
-.panel { display: none; width: 100%; max-width: 540px; flex-direction: column; align-items: center; }
-.panel.active { display: flex; }
-
-/* COMMAND BOX */
-.cmd-box {
-  width: 100%;
-  height: 160px;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: var(--surface);
-  border: 2px solid var(--border);
-  margin-bottom: 12px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.2s;
-}
-.cmd-box::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.1;
-  transition: background 0.2s;
-  pointer-events: none;
-}
-.cmd-label {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(2.8rem, 11vw, 5rem);
-  letter-spacing: 0.05em;
-  line-height: 1;
-  color: var(--muted);
-  transition: color 0.2s;
-  font-weight: 400;
-}
-.cmd-sub {
-  font-size: 0.82rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text);
-  margin-top: 8px;
-  text-align: center;
-  padding: 0 12px;
-}
-
-/* State theming */
-.s-up    { border-color: var(--up)   !important; }
-.s-down  { border-color: var(--down) !important; }
-.s-hold  { border-color: var(--hold) !important; }
-.s-dead  { border-color: var(--dead) !important; }
-.s-rest  { border-color: var(--rest) !important; }
-.s-up    .cmd-label { color: var(--up);   }
-.s-down  .cmd-label { color: var(--down); }
-.s-hold  .cmd-label { color: var(--hold); }
-.s-dead  .cmd-label { color: var(--dead); }
-.s-rest  .cmd-label { color: var(--rest); }
-.s-up    ::before { background: var(--up);   }
-.s-down  ::before { background: var(--down); }
-.s-hold  ::before { background: var(--hold); }
-.s-dead  ::before { background: var(--dead); }
-.s-rest  ::before { background: var(--rest); }
-
-/* COUNTDOWN BAR */
-.cdown-wrap { width: 100%; margin-bottom: 5px; }
-.cdown-track {
-  height: 4px;
-  background: var(--border);
-  border-radius: 2px;
-  overflow: hidden;
-}
-.cdown-fill {
-  height: 100%;
-  width: 100%;
-  border-radius: 2px;
-  transform-origin: left;
-  background: var(--muted);
-  transition: transform 0.1s linear, background 0.2s;
-}
-.next-lbl {
-  font-size: 0.75rem;
-  color: var(--text);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-align: right;
-  margin-top: 4px;
-  height: 14px;
-}
-
-/* PROGRESS BAR */
-.prog-track {
-  width: 100%;
-  height: 3px;
-  background: var(--border);
-  border-radius: 2px;
-  margin-bottom: 14px;
-  overflow: hidden;
-}
-.prog-fill {
-  height: 100%;
-  width: 0%;
-  background: var(--up);
-  border-radius: 2px;
-  transition: width 0.4s linear;
-}
-
-/* TIMER ROW */
-.timer-row {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  margin-bottom: 14px;
-}
-.t-block { display: flex; flex-direction: column; align-items: center; }
-.t-val {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 2.6rem;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  color: var(--text);
-}
-.t-lbl {
-  font-size: 0.72rem;
-  color: var(--muted);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  margin-top: 3px;
-}
-
-/* REP DOTS */
-.rep-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  justify-content: center;
-  margin-bottom: 16px;
-  width: 100%;
-}
-.rdot {
-  width: 13px; height: 13px;
-  border-radius: 50%;
-  background: var(--border);
-  transition: background 0.2s, transform 0.15s;
-}
-.rdot.done    { background: var(--up); }
-.rdot.current { background: var(--hold); transform: scale(1.4); }
-
-/* SEQUENCE TRACK */
-.seq-wrap { width: 100%; margin-bottom: 18px; }
-.seq-title {
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  color: var(--text);
-  text-transform: uppercase;
-  margin-bottom: 9px;
-}
-.seq-track {
-  display: flex;
-  gap: 3px;
-  overflow-x: auto;
-  padding-bottom: 5px;
-  scroll-behavior: smooth;
-}
-.seq-track::-webkit-scrollbar { height: 3px; }
-.seq-track::-webkit-scrollbar-thumb { background: var(--muted2); border-radius: 2px; }
-.sblk {
-  height: 26px;
-  border-radius: 3px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
-  font-weight: 700;
-  text-transform: uppercase;
-  opacity: 0.35;
-  transition: opacity 0.25s, transform 0.2s;
-  color: #000;
-  padding: 0 4px;
-  min-width: 26px;
-}
-.sblk.t-up   { background: var(--up); }
-.sblk.t-down { background: var(--down); }
-.sblk.t-hold { background: var(--hold); }
-.sblk.t-dead { background: var(--dead); color: #ffffff; }
-.sblk.t-rest { background: var(--rest); }
-.sblk.active { opacity: 1; transform: scaleY(1.25); }
-.sblk.passed { opacity: 0.25; }
-
-/* BUTTONS */
-.btn-row { display: flex; gap: 10px; margin-top: 4px; margin-bottom: 4px; }
-.btn {
-  font-family: 'DM Mono', monospace;
-  font-size: 0.82rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 13px 28px;
-  border-radius: 4px;
-  border: 1px solid;
-  cursor: pointer;
-  transition: opacity 0.15s, border-color 0.15s, color 0.15s;
-}
-.btn-go   { background: var(--up);      color: #000; border-color: var(--up); }
-.btn-go:hover { opacity: 0.85; }
-.btn-go:disabled { opacity: 0.3; cursor: default; }
-.btn-off  { background: transparent; color: var(--text); border-color: var(--border); font-weight: 600; }
-.btn-off:hover { border-color: var(--muted); color: var(--text); }
-
-/* DRILL GRID */
-.drill-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  width: 100%;
-  margin-bottom: 18px;
-}
-.dcard {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 13px 12px;
-  cursor: pointer;
-  background: var(--surface);
-  transition: border-color 0.15s;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-}
-.dcard:hover { border-color: var(--muted); }
-.dcard.sel { border-color: var(--hold); background: #fffbeb; }
-.dcard.sel .dcard-title { color: inherit; }
-.dcard.sel .dcard-desc { color: #374151; }
-.dcard-title {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1.25rem;
-  letter-spacing: 0.06em;
-  margin-bottom: 5px;
-}
-.dcard-desc { font-size: 0.7rem; color: var(--text); letter-spacing: 0.05em; line-height: 1.6; }
-.diff {
-  display: inline-block;
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
-  padding: 2px 7px;
-  border-radius: 2px;
-  text-transform: uppercase;
-  margin-top: 5px;
-}
-.diff-1 { background: #0a2; color: #0f0; }
-.diff-2 { background: #552; color: var(--hold); }
-.diff-3 { background: #400; color: var(--down); }
-
-/* CONFIG PANEL */
-.cfg-panel {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 14px;
-  margin-bottom: 14px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-}
-.cfg-title {
-  font-size: 0.74rem;
-  letter-spacing: 0.14em;
-  color: var(--text);
-  text-transform: uppercase;
-  margin-bottom: 13px;
-}
-.cfg-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 9px;
-}
-.cfg-row:last-child { margin-bottom: 0; }
-.cfg-lbl { font-size: 0.8rem; color: var(--text); letter-spacing: 0.05em; font-weight: 500; }
-.cfg-val { font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; color: var(--hold); min-width: 40px; text-align: center; }
-.stepper { display: flex; align-items: center; gap: 8px; }
-.step-btn {
-  width: 34px; height: 34px;
-  border-radius: 4px;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-weight: 700;
-  font-size: 1.2rem;
-  display: flex; align-items: center; justify-content: center;
-  cursor: pointer;
-  transition: border-color 0.15s;
-  font-family: 'DM Mono', monospace;
-}
-.step-btn:hover { border-color: var(--muted); }
-
-/* SET PIPS */
-.pip-row {
-  display: flex; gap: 6px; flex-wrap: wrap;
-  justify-content: center;
-  margin-bottom: 14px;
-  width: 100%;
-}
-.pip {
-  width: 32px; height: 7px;
-  border-radius: 4px;
-  background: var(--border);
-  transition: background 0.2s;
-}
-.pip.done   { background: var(--up); }
-.pip.active { background: var(--hold); }
-
-/* LEGEND */
-.legend {
-  display: flex; gap: 12px; flex-wrap: wrap;
-  justify-content: center;
-  margin-bottom: 14px;
-  width: 100%;
-}
-.leg-item { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--text); letter-spacing: 0.07em; text-transform: uppercase; }
-.leg-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
-
-/* FLASH */
-.flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 100; }
-@keyframes flashOut { 0%{opacity:0.18} 100%{opacity:0} }
-
-/* FINISH OVERLAY */
-.fin-overlay {
-  display: none;
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.88);
-  z-index: 200;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 20px;
-}
-.fin-overlay.show { display: flex; }
-.fin-title {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: clamp(3rem, 10vw, 5.5rem);
-  letter-spacing: 0.08em;
-  line-height: 1;
-  margin-bottom: 8px;
-}
-.fin-sub { font-size: 0.85rem; color: var(--text); letter-spacing: 0.1em; margin-bottom: 24px; }
-.fin-stats { display: flex; gap: 24px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
-.fin-stat { display: flex; flex-direction: column; align-items: center; }
-.fin-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--up); }
-.fin-stat-lbl { font-size: 0.72rem; color: var(--text); letter-spacing: 0.1em; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Bring Sally Up Trainer and Tracker. Interactive timer and workout guide for the Bring Sally Up push-up challenge.">
+    <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+    
+    <title>Bring Sally Up – Trainer</title>
+    
+    <!-- PWA / Icons -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    
+    <!-- OpenGraph -->
+    <meta property="og:title" content="Bring Sally Up – Trainer">
+    <meta property="og:description" content="Survive the ultimate push-up challenge with synchronized pacing, audio cues, and training models.">
+    <meta property="og:type" content="website">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500;600;700&display=swap">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
 
 <div class="flash" id="flash"></div>
 
 <h1>BRING SALLY UP</h1>
 <div class="subtitle">Push-Up System · Challenge + Training</div>
 
-<div class="tab-nav">
-  <button class="tab-btn active" id="tb-challenge">Full Challenge</button>
-  <button class="tab-btn"        id="tb-training">Training Mode</button>
+<div class="tab-nav" role="tablist" aria-label="Workout Modes">
+  <button class="tab-btn" id="tb-challenge" role="tab" aria-selected="true" aria-controls="panel-challenge" tabindex="0">Full Challenge</button>
+  <button class="tab-btn" id="tb-training" role="tab" aria-selected="false" aria-controls="panel-training" tabindex="-1">Training Mode</button>
 </div>
 
-<!-- ═══ CHALLENGE PANEL ═══ -->
-<div class="panel active" id="panel-challenge">
-
-  <div class="cmd-box" id="c-box">
-    <div class="cmd-label" id="c-lbl">READY</div>
-    <div class="cmd-sub"   id="c-sub">Press Start to begin</div>
+<main id="main-content">
+  <!-- ═══ CHALLENGE PANEL ═══ -->
+  <div class="panel active" id="panel-challenge" role="tabpanel" aria-labelledby="tb-challenge">
+  
+    <div class="cmd-box" id="c-box">
+      <div class="cmd-label" id="c-lbl" aria-live="polite">READY</div>
+      <div class="cmd-sub"   id="c-sub" aria-live="polite">Press Start to begin</div>
+    </div>
+  
+    <div class="cdown-wrap" aria-hidden="true">
+      <div class="cdown-track"><div class="cdown-fill" id="c-cdown"></div></div>
+      <div class="next-lbl" id="c-next">&nbsp;</div>
+    </div>
+  
+    <div class="prog-track" role="progressbar" aria-label="Challenge Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="prog-fill" id="c-prog"></div>
+    </div>
+  
+    <div class="timer-row">
+      <div class="t-block"><div class="t-val" id="c-elapsed">0:00</div><div class="t-lbl">Elapsed</div></div>
+      <div class="t-block"><div class="t-val" id="c-reps">0 / 30</div><div class="t-lbl">Reps</div></div>
+      <div class="t-block"><div class="t-val" id="c-remain">3:28</div><div class="t-lbl">Remaining</div></div>
+    </div>
+  
+    <div class="rep-row" id="c-dots" aria-hidden="true"></div>
+  
+    <div class="seq-wrap">
+      <div class="seq-title">Cue Sequence</div>
+      <div class="seq-track" id="c-seq" aria-hidden="true"></div>
+    </div>
+  
+    <div class="btn-row">
+      <button class="btn btn-go"  id="c-startBtn">Start</button>
+      <button class="btn btn-pause" id="c-pauseBtn" style="display:none;">Pause</button>
+      <button class="btn btn-off" id="c-resetBtn" style="display:none;">Reset</button>
+      <button class="btn btn-off" id="c-audioBtn" aria-label="Toggle audio">🔇</button>
+    </div>
+  
   </div>
-
-  <div class="cdown-wrap">
-    <div class="cdown-track"><div class="cdown-fill" id="c-cdown"></div></div>
-    <div class="next-lbl" id="c-next">&nbsp;</div>
+  
+  <!-- ═══ TRAINING PANEL ═══ -->
+  <div class="panel" id="panel-training" role="tabpanel" aria-labelledby="tb-training">
+  
+    <div class="drill-grid" id="drillGrid" role="menu" aria-label="Drill Selection"></div>
+  
+    <div class="cfg-panel">
+      <div class="cfg-title" id="cfg-title" aria-live="polite">Settings</div>
+      <div id="cfg-rows"></div>
+    </div>
+  
+    <div class="cmd-box" id="t-box">
+      <div class="cmd-label" id="t-lbl" aria-live="polite">READY</div>
+      <div class="cmd-sub"   id="t-sub" aria-live="polite">Configure and press Start</div>
+    </div>
+  
+    <div class="cdown-wrap" aria-hidden="true">
+      <div class="cdown-track"><div class="cdown-fill" id="t-cdown"></div></div>
+      <div class="next-lbl" id="t-next">&nbsp;</div>
+    </div>
+  
+    <div class="prog-track" role="progressbar" aria-label="Training Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="prog-fill" id="t-prog"></div>
+    </div>
+  
+    <div class="timer-row">
+      <div class="t-block"><div class="t-val" id="t-elapsed">0:00</div><div class="t-lbl">Elapsed</div></div>
+      <div class="t-block"><div class="t-val" id="t-sets">0 / —</div><div class="t-lbl">Set</div></div>
+      <div class="t-block"><div class="t-val" id="t-remain">—</div><div class="t-lbl">Remaining</div></div>
+    </div>
+  
+    <div class="pip-row" id="t-pips" aria-hidden="true"></div>
+  
+    <div class="seq-wrap">
+      <div class="seq-title">Drill Sequence</div>
+      <div class="seq-track" id="t-seq" aria-hidden="true"></div>
+    </div>
+  
+    <div class="legend" aria-hidden="true">
+      <div class="leg-item"><div class="leg-dot" style="background:var(--up)"></div>Up</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--down)"></div>Down</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--hold)"></div>Hold</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--dead)"></div>Dead-Stop</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--rest)"></div>Rest</div>
+    </div>
+  
+    <div class="btn-row">
+      <button class="btn btn-go"  id="t-startBtn">Start Drill</button>
+      <button class="btn btn-pause" id="t-pauseBtn" style="display:none;">Pause</button>
+      <button class="btn btn-off" id="t-resetBtn" style="display:none;">Reset</button>
+      <button class="btn btn-off" id="t-audioBtn" aria-label="Toggle audio">🔇</button>
+    </div>
+  
   </div>
-
-  <div class="prog-track"><div class="prog-fill" id="c-prog"></div></div>
-
-  <div class="timer-row">
-    <div class="t-block"><div class="t-val" id="c-elapsed">0:00</div><div class="t-lbl">Elapsed</div></div>
-    <div class="t-block"><div class="t-val" id="c-reps">0 / 30</div><div class="t-lbl">Reps</div></div>
-    <div class="t-block"><div class="t-val" id="c-remain">3:28</div><div class="t-lbl">Remaining</div></div>
-  </div>
-
-  <div class="rep-row" id="c-dots"></div>
-
-  <div class="seq-wrap">
-    <div class="seq-title">Cue Sequence</div>
-    <div class="seq-track" id="c-seq"></div>
-  </div>
-
-  <div class="btn-row">
-    <button class="btn btn-go"  id="c-startBtn">Start</button>
-    <button class="btn btn-off" id="c-resetBtn">Reset</button>
-    <button class="btn btn-off" id="c-audioBtn" title="Toggle audio">🔇</button>
-  </div>
-
-</div>
-
-<!-- ═══ TRAINING PANEL ═══ -->
-<div class="panel" id="panel-training">
-
-  <div class="drill-grid" id="drillGrid"></div>
-
-  <div class="cfg-panel">
-    <div class="cfg-title" id="cfg-title">Settings</div>
-    <div id="cfg-rows"></div>
-  </div>
-
-  <div class="cmd-box" id="t-box">
-    <div class="cmd-label" id="t-lbl">READY</div>
-    <div class="cmd-sub"   id="t-sub">Configure and press Start</div>
-  </div>
-
-  <div class="cdown-wrap">
-    <div class="cdown-track"><div class="cdown-fill" id="t-cdown"></div></div>
-    <div class="next-lbl" id="t-next">&nbsp;</div>
-  </div>
-
-  <div class="prog-track"><div class="prog-fill" id="t-prog"></div></div>
-
-  <div class="timer-row">
-    <div class="t-block"><div class="t-val" id="t-elapsed">0:00</div><div class="t-lbl">Elapsed</div></div>
-    <div class="t-block"><div class="t-val" id="t-sets">0 / —</div><div class="t-lbl">Set</div></div>
-    <div class="t-block"><div class="t-val" id="t-remain">—</div><div class="t-lbl">Remaining</div></div>
-  </div>
-
-  <div class="pip-row" id="t-pips"></div>
-
-  <div class="seq-wrap">
-    <div class="seq-title">Drill Sequence</div>
-    <div class="seq-track" id="t-seq"></div>
-  </div>
-
-  <div class="legend">
-    <div class="leg-item"><div class="leg-dot" style="background:var(--up)"></div>Up</div>
-    <div class="leg-item"><div class="leg-dot" style="background:var(--down)"></div>Down</div>
-    <div class="leg-item"><div class="leg-dot" style="background:var(--hold)"></div>Hold</div>
-    <div class="leg-item"><div class="leg-dot" style="background:var(--dead)"></div>Dead-Stop</div>
-    <div class="leg-item"><div class="leg-dot" style="background:var(--rest)"></div>Rest</div>
-  </div>
-
-  <div class="btn-row">
-    <button class="btn btn-go"  id="t-startBtn">Start Drill</button>
-    <button class="btn btn-off" id="t-resetBtn">Reset</button>
-    <button class="btn btn-off" id="t-audioBtn" title="Toggle audio">🔇</button>
-  </div>
-
-</div>
+</main>
 
 <!-- FINISH OVERLAYS -->
-<div class="fin-overlay" id="c-fin">
-  <div class="fin-title" style="color:var(--up)">DONE!</div>
-  <div class="fin-sub">30 Reps · Survived</div>
+<div class="fin-overlay" id="c-fin" role="dialog" aria-modal="true" aria-labelledby="c-fin-title">
+  <div class="fin-title" id="c-fin-title" style="color:var(--up)">DONE!</div>
+  <div class="fin-sub" id="c-fin-sub">30 Reps · Survived</div>
   <div class="fin-stats">
-    <div class="fin-stat"><div class="fin-stat-val">30</div><div class="fin-stat-lbl">Reps</div></div>
+    <div class="fin-stat"><div class="fin-stat-val" id="c-fin-score">30</div><div class="fin-stat-lbl">Reps</div></div>
     <div class="fin-stat"><div class="fin-stat-val" id="c-fin-time">—</div><div class="fin-stat-lbl">Time</div></div>
   </div>
   <div class="btn-row">
-    <button class="btn btn-go"  onclick="cReset(); document.getElementById('c-fin').classList.remove('show')">Again</button>
-    <button class="btn btn-off" onclick="document.getElementById('c-fin').classList.remove('show')">Close</button>
+    <button class="btn btn-go" id="c-fin-again">Again</button>
+    <button class="btn btn-off" id="c-fin-close">Close</button>
   </div>
 </div>
 
-<div class="fin-overlay" id="t-fin">
+<div class="fin-overlay" id="t-fin" role="dialog" aria-modal="true" aria-labelledby="t-fin-title">
   <div class="fin-title" id="t-fin-title" style="color:var(--hold)">DRILL DONE</div>
   <div class="fin-sub"   id="t-fin-sub">Complete</div>
   <div class="fin-stats">
@@ -552,640 +157,11 @@ h1 {
     <div class="fin-stat"><div class="fin-stat-val" id="t-fin-time">—</div><div class="fin-stat-lbl">Time</div></div>
   </div>
   <div class="btn-row">
-    <button class="btn btn-go"  onclick="tReset(); document.getElementById('t-fin').classList.remove('show')">Again</button>
-    <button class="btn btn-off" onclick="document.getElementById('t-fin').classList.remove('show')">Close</button>
+    <button class="btn btn-go" id="t-fin-again">Again</button>
+    <button class="btn btn-off" id="t-fin-close">Close</button>
   </div>
 </div>
 
-<script>
-// ─── Utilities ────────────────────────────────────────────────────────────
-function fmt(s) {
-  s = Math.max(0, s);
-  return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-}
-
-function triggerFlash(color) {
-  var f = document.getElementById('flash');
-  f.style.background = color;
-  f.style.animation = 'none';
-  f.offsetWidth; // reflow
-  f.style.animation = 'flashOut 0.35s forwards';
-}
-// ─── Audio Engine ─────────────────────────────────────────────────────────
-var audioEnabled = false;
-var audioMode = 'beep'; // 'beep' | 'voice'
-var audioCtx = null;
-
-function getAudioCtx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  return audioCtx;
-}
-
-function playBeep(freq, duration, vol) {
-  try {
-    var ctx = getAudioCtx();
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    gain.gain.setValueAtTime(vol || 0.4, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + duration);
-  } catch(e) {}
-}
-
-var _lastSpoken = '';
-var _speakTimer = null;
-
-function speakWord(word) {
-  try {
-    if (!window.speechSynthesis) return;
-    // Debounce: ignore duplicate calls within 300ms
-    if (word === _lastSpoken) return;
-    _lastSpoken = word;
-    clearTimeout(_speakTimer);
-    _speakTimer = setTimeout(function() { _lastSpoken = ''; }, 300);
-    // Don't cancel — just let any current utterance finish;
-    // cues are long enough that overlap is not an issue
-    var utt = new SpeechSynthesisUtterance(word);
-    utt.rate  = 1.2;
-    utt.pitch = word === 'up' ? 1.5 : word === 'down' ? 0.6 : 1.0;
-    utt.volume = 1.0;
-    window.speechSynthesis.speak(utt);
-  } catch(e) {}
-}
-
-var BEEP_FREQS = { up:880, down:220, hold:440, dead:330, rest:200 };
-
-function triggerAudio(type) {
-  if (!audioEnabled) return;
-  if (audioMode === 'voice') {
-    speakWord(type === 'dead' ? 'pause' : type);
-  } else {
-    playBeep(BEEP_FREQS[type] || 440, 0.15);
-  }
-}
-
-function setAudioMode(mode) {
-  audioMode = mode;
-  updateAudioBtns();
-}
-
-function toggleAudio(e) {
-  // Resume AudioContext on first user gesture (browser policy)
-  if (!audioEnabled) {
-    audioEnabled = true;
-    try { getAudioCtx().resume(); } catch(e2) {}
-  } else {
-    audioEnabled = false;
-  }
-  updateAudioBtns();
-}
-
-function updateAudioBtns() {
-  var icon = audioEnabled ? (audioMode === 'voice' ? '🗣️' : '🔊') : '🔇';
-  var ca = document.getElementById('c-audioBtn');
-  var ta = document.getElementById('t-audioBtn');
-  if (ca) ca.textContent = icon;
-  if (ta) ta.textContent = icon;
-}
-
-
-
-function setBoxState(boxId, lblId, subId, cdownId, type, labelText, subText) {
-  var box = document.getElementById(boxId);
-  var lbl = document.getElementById(lblId);
-  var sub = document.getElementById(subId);
-  var cdown = document.getElementById(cdownId);
-  box.className = 'cmd-box' + (type ? ' s-' + type : '');
-  lbl.textContent = labelText;
-  sub.textContent = subText;
-  var colors = { up: 'var(--up)', down: 'var(--down)', hold: 'var(--hold)', dead: 'var(--dead)', rest: 'var(--rest)' };
-  cdown.style.background = colors[type] || 'var(--muted)';
-}
-
-// ─── Tab switching ────────────────────────────────────────────────────────
-document.getElementById('tb-challenge').addEventListener('click', function() {
-  document.getElementById('panel-challenge').style.display = 'flex';
-  document.getElementById('panel-training').style.display  = 'none';
-  document.getElementById('tb-challenge').classList.add('active');
-  document.getElementById('tb-training').classList.remove('active');
-});
-document.getElementById('tb-training').addEventListener('click', function() {
-  document.getElementById('panel-challenge').style.display = 'none';
-  document.getElementById('panel-training').style.display  = 'flex';
-  document.getElementById('tb-training').classList.add('active');
-  document.getElementById('tb-challenge').classList.remove('active');
-});
-
-// ─── Challenge sequence ───────────────────────────────────────────────────
-var C_SEQ = [
-  {t:'up',d:3.0,r:0 },
-  {t:'down',d:2.0,r:1 },{t:'up',d:1.5,r:1 },
-  {t:'down',d:2.0,r:2 },{t:'up',d:1.5,r:2 },
-  {t:'down',d:2.0,r:3 },{t:'up',d:1.5,r:3 },
-  {t:'down',d:2.0,r:4 },{t:'up',d:1.5,r:4 },
-  {t:'down',d:2.0,r:5 },{t:'up',d:1.5,r:5 },
-  {t:'down',d:2.0,r:6 },{t:'up',d:1.5,r:6 },
-  {t:'down',d:2.0,r:7 },{t:'up',d:1.5,r:7 },
-  {t:'down',d:2.0,r:8 },{t:'up',d:1.5,r:8 },
-  {t:'hold',d:12.0},
-  {t:'down',d:2.0,r:9 },{t:'up',d:1.5,r:9 },
-  {t:'down',d:2.0,r:10},{t:'up',d:1.5,r:10},
-  {t:'down',d:2.0,r:11},{t:'up',d:1.5,r:11},
-  {t:'down',d:2.0,r:12},{t:'up',d:1.5,r:12},
-  {t:'down',d:2.0,r:13},{t:'up',d:1.5,r:13},
-  {t:'hold',d:14.0},
-  {t:'down',d:2.0,r:14},{t:'up',d:1.5,r:14},
-  {t:'down',d:2.0,r:15},{t:'up',d:1.5,r:15},
-  {t:'down',d:2.0,r:16},{t:'up',d:1.5,r:16},
-  {t:'down',d:2.0,r:17},{t:'up',d:1.5,r:17},
-  {t:'down',d:2.0,r:18},{t:'up',d:1.5,r:18},
-  {t:'hold',d:16.0},
-  {t:'down',d:1.5,r:19},{t:'up',d:1.2,r:19},
-  {t:'down',d:1.5,r:20},{t:'up',d:1.2,r:20},
-  {t:'down',d:1.5,r:21},{t:'up',d:1.2,r:21},
-  {t:'down',d:1.5,r:22},{t:'up',d:1.2,r:22},
-  {t:'down',d:1.5,r:23},{t:'up',d:1.2,r:23},
-  {t:'down',d:1.5,r:24},{t:'up',d:1.2,r:24},
-  {t:'down',d:1.5,r:25},{t:'up',d:1.2,r:25},
-  {t:'down',d:1.5,r:26},{t:'up',d:1.2,r:26},
-  {t:'down',d:1.5,r:27},{t:'up',d:1.2,r:27},
-  {t:'down',d:1.5,r:28},{t:'up',d:1.2,r:28},
-  {t:'down',d:1.5,r:29},{t:'up',d:1.2,r:29},
-  {t:'down',d:1.5,r:30},{t:'up',d:1.2,r:30},
-  {t:'hold',d:10.0}
-];
-var C_TOTAL = C_SEQ.reduce(function(s,c){ return s+c.d; }, 0);
-var C_LABELS = { up:'UP', down:'DOWN', hold:'HOLD' };
-var C_SUBS   = { up:'Arms extended — starting position', down:'Lower to bottom', hold:'Stay down — isometric' };
-
-var c_running = false, c_start = null, c_raf = null, c_idx = -1;
-
-// Build rep dots
-(function() {
-  var row = document.getElementById('c-dots');
-  for (var i = 1; i <= 30; i++) {
-    var d = document.createElement('div');
-    d.className = 'rdot';
-    d.id = 'rdot-' + i;
-    row.appendChild(d);
-  }
-})();
-
-// Build challenge seq track
-(function() {
-  var track = document.getElementById('c-seq');
-  C_SEQ.forEach(function(cue, i) {
-    var b = document.createElement('div');
-    b.className = 'sblk t-' + cue.t;
-    b.id = 'cs-' + i;
-    b.textContent = cue.t.substring(0, 3).toUpperCase();
-    b.style.width = Math.max(26, cue.d * 8) + 'px';
-    track.appendChild(b);
-  });
-})();
-
-function cUpdateDots(done) {
-  for (var i = 1; i <= 30; i++) {
-    var d = document.getElementById('rdot-' + i);
-    d.className = 'rdot' + (i <= done ? ' done' : (i === done + 1 ? ' current' : ''));
-  }
-}
-
-function cGetReps() {
-  var n = 0;
-  for (var i = 0; i <= c_idx; i++) { if (C_SEQ[i] && C_SEQ[i].t === 'up' && C_SEQ[i].r > 0) n++; }
-  return n;
-}
-
-function cLoop(ts) {
-  if (!c_running) return;
-  var elapsed = (ts - c_start) / 1000;
-  document.getElementById('c-elapsed').textContent = fmt(elapsed);
-  document.getElementById('c-remain').textContent  = fmt(C_TOTAL - elapsed);
-  document.getElementById('c-prog').style.width    = Math.min(100, elapsed / C_TOTAL * 100) + '%';
-
-  var acc = 0, idx = -1, cueStart = 0;
-  for (var i = 0; i < C_SEQ.length; i++) {
-    if (elapsed < acc + C_SEQ[i].d) { idx = i; cueStart = acc; break; }
-    acc += C_SEQ[i].d;
-  }
-  if (idx === -1) { cFinish(); return; }
-
-  if (idx !== c_idx) {
-    c_idx = idx;
-    var cue = C_SEQ[idx];
-    var sub = (cue.t === 'up' && cue.r === 0) ? 'Get into position — arms extended' : (cue.t === 'up' ? 'Push up · Rep ' + cue.r : cue.t === 'down' ? 'Lower to bottom · Rep ' + cue.r : 'Stay down — isometric hold');
-    setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', cue.t, C_LABELS[cue.t], sub);
-    triggerFlash({ up:'var(--up)', down:'var(--down)', hold:'var(--hold)' }[cue.t]);
-    triggerAudio(cue.t);
-    var done = cGetReps();
-    document.getElementById('c-reps').textContent = done + ' / 30';
-    cUpdateDots(done);
-    var next = C_SEQ[idx + 1];
-    document.getElementById('c-next').textContent = next
-      ? 'NEXT → ' + C_LABELS[next.t] + (next.d >= 8 ? ' (hold)' : '')
-      : 'NEXT → FINISH';
-    document.querySelectorAll('[id^="cs-"]').forEach(function(b, i) {
-      b.classList.remove('active', 'passed');
-      if (i < idx) b.classList.add('passed');
-      if (i === idx) { b.classList.add('active'); b.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); }
-    });
-  }
-
-  var prog = (elapsed - cueStart) / C_SEQ[idx].d;
-  document.getElementById('c-cdown').style.transform = 'scaleX(' + (1 - prog) + ')';
-  c_raf = requestAnimationFrame(cLoop);
-}
-
-function cFinish() {
-  c_running = false; cancelAnimationFrame(c_raf);
-  cUpdateDots(30);
-  document.getElementById('c-reps').textContent = '30 / 30';
-  document.getElementById('c-fin-time').textContent = fmt(C_TOTAL);
-  document.getElementById('c-fin').classList.add('show');
-}
-
-function cStart() {
-  if (c_running) return;
-  c_running = true; c_start = performance.now(); c_idx = -1;
-  document.getElementById('c-startBtn').disabled = true;
-  c_raf = requestAnimationFrame(cLoop);
-}
-
-function cReset() {
-  c_running = false; cancelAnimationFrame(c_raf); c_idx = -1; c_start = null;
-  document.getElementById('c-startBtn').disabled = false;
-  setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', '', 'READY', 'Press Start to begin');
-  document.getElementById('c-elapsed').textContent = '0:00';
-  document.getElementById('c-remain').textContent  = fmt(C_TOTAL);
-  document.getElementById('c-reps').textContent    = '0 / 30';
-  document.getElementById('c-prog').style.width    = '0%';
-  document.getElementById('c-cdown').style.transform = 'scaleX(1)';
-  document.getElementById('c-next').textContent    = '\u00a0';
-  cUpdateDots(0);
-  document.querySelectorAll('[id^="cs-"]').forEach(function(b) {
-    b.classList.remove('active', 'passed');
-    b.style.opacity = '0.45';
-  });
-}
-
-document.getElementById('c-startBtn').addEventListener('click', cStart);
-document.getElementById('c-resetBtn').addEventListener('click', cReset);
-
-// ─── Training drills ──────────────────────────────────────────────────────
-var DRILLS = [
-  {
-    id: 'iso', title: 'Isometric Hold', diff: 2,
-    desc: 'Hold bottom position for set durations. Directly trains the hardest parts of the song.',
-    defaults: { sets: 4, holdSec: 10, restSec: 20 },
-    fields: [
-      { key:'sets',    label:'Sets',                 min:2,  max:10, step:1 },
-      { key:'holdSec', label:'Hold Duration (sec)',   min:5,  max:30, step:5 },
-      { key:'restSec', label:'Rest Between Sets (sec)', min:10, max:60, step:5 }
-    ],
-    build: function(cfg) {
-      var seq = [];
-      for (var i = 0; i < cfg.sets; i++) {
-        seq.push({ t:'hold', d:cfg.holdSec, lbl:'HOLD', sub:'Isometric — stay at bottom · Set '+(i+1)+'/'+cfg.sets, sn:i+1 });
-        if (i < cfg.sets - 1)
-          seq.push({ t:'rest', d:cfg.restSec, lbl:'REST', sub:'Recover — breathe', sn:null });
-      }
-      return seq;
-    }
-  },
-  {
-    id: 'dead', title: 'Dead-Stop', diff: 2,
-    desc: 'Full pause at bottom, release tension, press from zero. Builds raw strength.',
-    defaults: { sets: 4, reps: 8, pauseSec: 2, restSec: 60 },
-    fields: [
-      { key:'sets',     label:'Sets',                   min:2,  max:8,   step:1 },
-      { key:'reps',     label:'Reps per Set',            min:4,  max:20,  step:2 },
-      { key:'pauseSec', label:'Bottom Pause (sec)',       min:1,  max:5,   step:1 },
-      { key:'restSec',  label:'Rest Between Sets (sec)',  min:30, max:120, step:10 }
-    ],
-    build: function(cfg) {
-      var seq = [];
-      for (var i = 0; i < cfg.sets; i++) {
-        for (var r = 0; r < cfg.reps; r++) {
-          seq.push({ t:'dead', d:cfg.pauseSec, lbl:'PAUSE', sub:'Release tension · Rep '+(r+1)+'/'+cfg.reps, sn:i+1 });
-          seq.push({ t:'up',   d:1.2,          lbl:'UP',    sub:'Press from dead stop', sn:i+1 });
-          if (r < cfg.reps - 1)
-            seq.push({ t:'down', d:1.5, lbl:'DOWN', sub:'Lower with control', sn:i+1 });
-        }
-        if (i < cfg.sets - 1)
-          seq.push({ t:'rest', d:cfg.restSec, lbl:'REST', sub:'Set '+(i+1)+' done — recover', sn:null });
-      }
-      return seq;
-    }
-  },
-  {
-    id: 'endure', title: 'Endurance Sets', diff: 1,
-    desc: 'High-rep sets with short rest. Trains cumulative fatigue resistance.',
-    defaults: { sets: 3, reps: 20, restSec: 45 },
-    fields: [
-      { key:'sets',   label:'Sets',                  min:2,  max:6,  step:1  },
-      { key:'reps',   label:'Reps per Set',           min:10, max:30, step:5  },
-      { key:'restSec',label:'Rest Between Sets (sec)', min:20, max:90, step:10 }
-    ],
-    build: function(cfg) {
-      var seq = [];
-      for (var i = 0; i < cfg.sets; i++) {
-        for (var r = 0; r < cfg.reps; r++) {
-          seq.push({ t:'down', d:1.5, lbl:'DOWN', sub:'Rep '+(r+1)+'/'+cfg.reps+' · Set '+(i+1), sn:i+1 });
-          seq.push({ t:'up',   d:1.2, lbl:'UP',   sub:'Drive up', sn:i+1 });
-        }
-        if (i < cfg.sets - 1)
-          seq.push({ t:'rest', d:cfg.restSec, lbl:'REST', sub:'Set '+(i+1)+' done', sn:null });
-      }
-      return seq;
-    }
-  },
-  {
-    id: 'ramp', title: 'Ramp Protocol', diff: 3,
-    desc: 'Practice actual Sally segments. Add one segment per session until you own the full song.',
-    defaults: { segment: 1 },
-    fields: [
-      { key:'segment', label:'Segments (1–4)', min:1, max:4, step:1 }
-    ],
-    build: function(cfg) {
-      var seg1 = C_SEQ.slice(0,  16);
-      var seg2 = C_SEQ.slice(16, 28);
-      var seg3 = C_SEQ.slice(28, 42);
-      var seg4 = C_SEQ.slice(42);
-      var segs = [seg1, seg2, seg3, seg4];
-      var result = [];
-      for (var s = 0; s < cfg.segment; s++) {
-        segs[s].forEach(function(c) {
-          result.push({ t:c.t, d:c.d, lbl:C_LABELS[c.t]||c.t.toUpperCase(), sub:(C_SUBS[c.t]||'')+(c.r?' · Rep '+c.r:''), sn:s+1 });
-        });
-        if (s < cfg.segment - 1)
-          result.push({ t:'rest', d:15, lbl:'REST', sub:'Segment break — 15s', sn:null });
-      }
-      return result;
-    }
-  }
-];
-
-// Build drill cards
-(function() {
-  var grid = document.getElementById('drillGrid');
-  DRILLS.forEach(function(dr) {
-    var card = document.createElement('div');
-    card.className = 'dcard' + (dr.id === 'iso' ? ' sel' : '');
-    card.id = 'dc-' + dr.id;
-    var colors = { iso:'var(--hold)', dead:'var(--dead)', endure:'var(--up)', ramp:'var(--hold)' };
-    card.innerHTML =
-      '<div class="dcard-title" style="color:' + (colors[dr.id]||'var(--text)') + '">' + dr.title + '</div>' +
-      '<div class="dcard-desc">' + dr.desc + '</div>' +
-      '<span class="diff diff-' + dr.diff + '">' + ['','Easy','Medium','Hard'][dr.diff] + '</span>';
-    card.addEventListener('click', function() { selectDrill(dr.id); });
-    grid.appendChild(card);
-  });
-})();
-
-// Training state
-var t_drill  = 'iso';
-var t_config = {};
-var t_seq    = [];
-var t_running = false, t_start = null, t_raf = null, t_idx = -1;
-
-function getDrillDef() {
-  for (var i = 0; i < DRILLS.length; i++) { if (DRILLS[i].id === t_drill) return DRILLS[i]; }
-}
-
-function selectDrill(id) {
-  t_drill = id;
-  document.querySelectorAll('.dcard').forEach(function(c) { c.classList.remove('sel'); });
-  document.getElementById('dc-' + id).classList.add('sel');
-  renderConfig();
-}
-
-function renderConfig() {
-  var def = getDrillDef();
-  t_config = Object.assign({}, def.defaults);
-  document.getElementById('cfg-title').textContent = def.title + ' · Settings';
-
-  var rows = document.getElementById('cfg-rows');
-  rows.innerHTML = '';
-
-  def.fields.forEach(function(f) {
-    var row = document.createElement('div');
-    row.className = 'cfg-row';
-
-    var lbl = document.createElement('span');
-    lbl.className = 'cfg-lbl';
-    lbl.textContent = f.label;
-
-    var val = document.createElement('span');
-    val.className = 'cfg-val';
-    val.id = 'cfgv-' + f.key;
-    val.textContent = t_config[f.key];
-
-    var btnM = document.createElement('button');
-    btnM.className = 'step-btn';
-    btnM.textContent = '−';
-    (function(key, step, min, max) {
-      btnM.addEventListener('click', function() { stepCfg(key, -step, min, max); });
-    })(f.key, f.step, f.min, f.max);
-
-    var btnP = document.createElement('button');
-    btnP.className = 'step-btn';
-    btnP.textContent = '+';
-    (function(key, step, min, max) {
-      btnP.addEventListener('click', function() { stepCfg(key, step, min, max); });
-    })(f.key, f.step, f.min, f.max);
-
-    var stepper = document.createElement('div');
-    stepper.className = 'stepper';
-    stepper.appendChild(btnM);
-    stepper.appendChild(val);
-    stepper.appendChild(btnP);
-
-    row.appendChild(lbl);
-    row.appendChild(stepper);
-    rows.appendChild(row);
-  });
-
-  tHardReset();
-  tShowPreview();
-}
-
-function stepCfg(key, delta, min, max) {
-  if (t_running) return;
-  t_config[key] = Math.min(max, Math.max(min, (t_config[key] || 0) + delta));
-  document.getElementById('cfgv-' + key).textContent = t_config[key];
-  tHardReset();
-  tShowPreview();
-}
-
-function buildSeq() { return getDrillDef().build(t_config); }
-
-function countSets(seq) {
-  var s = new Set();
-  seq.forEach(function(c) { if (c.sn) s.add(c.sn); });
-  return s.size;
-}
-
-function buildSeqTrack(seq, trackId) {
-  var track = document.getElementById(trackId);
-  track.innerHTML = '';
-  seq.forEach(function(cue, i) {
-    var b = document.createElement('div');
-    b.className = 'sblk t-' + cue.t;
-    b.id = trackId + '-' + i;
-    b.textContent = cue.t.substring(0, 3).toUpperCase();
-    b.style.width = Math.max(26, cue.d * 6) + 'px';
-    track.appendChild(b);
-  });
-}
-
-function buildPips(n) {
-  var row = document.getElementById('t-pips');
-  row.innerHTML = '';
-  for (var i = 1; i <= n; i++) {
-    var p = document.createElement('div');
-    p.className = 'pip';
-    p.id = 'pip-' + i;
-    row.appendChild(p);
-  }
-}
-
-function updatePips(cur, total) {
-  for (var i = 1; i <= total; i++) {
-    var p = document.getElementById('pip-' + i);
-    if (!p) continue;
-    p.className = 'pip' + (i < cur ? ' done' : (i === cur ? ' active' : ''));
-  }
-}
-
-function getCurrentSet() {
-  for (var i = t_idx; i >= 0; i--) { if (t_seq[i] && t_seq[i].sn) return t_seq[i].sn; }
-  return 0;
-}
-
-function tShowPreview() {
-  var seq = buildSeq();
-  buildSeqTrack(seq, 't-seq');
-  var total = seq.reduce(function(s,c){ return s+c.d; }, 0);
-  var sets  = countSets(seq);
-  buildPips(sets);
-  document.getElementById('t-sets').textContent   = '0 / ' + sets;
-  document.getElementById('t-remain').textContent = fmt(total);
-  document.querySelectorAll('[id^="t-seq-"]').forEach(function(b) {
-    b.classList.remove('active', 'passed');
-    b.style.opacity = '0.45';
-  });
-}
-
-function tHardReset() {
-  t_running = false; cancelAnimationFrame(t_raf); t_idx = -1; t_start = null; t_seq = [];
-  document.getElementById('t-startBtn').disabled = false;
-  setBoxState('t-box', 't-lbl', 't-sub', 't-cdown', '', 'READY', 'Configure and press Start');
-  document.getElementById('t-elapsed').textContent  = '0:00';
-  document.getElementById('t-prog').style.width     = '0%';
-  document.getElementById('t-cdown').style.transform = 'scaleX(1)';
-  document.getElementById('t-next').textContent     = '\u00a0';
-}
-
-function tReset() {
-  tHardReset();
-  if (Object.keys(t_config).length) tShowPreview();
-}
-
-function tLoop(ts) {
-  if (!t_running) return;
-  var elapsed = (ts - t_start) / 1000;
-  var total = t_seq.reduce(function(s,c){ return s+c.d; }, 0);
-
-  document.getElementById('t-elapsed').textContent  = fmt(elapsed);
-  document.getElementById('t-remain').textContent   = fmt(total - elapsed);
-  document.getElementById('t-prog').style.width     = Math.min(100, elapsed / total * 100) + '%';
-
-  var acc = 0, idx = -1, cueStart = 0;
-  for (var i = 0; i < t_seq.length; i++) {
-    if (elapsed < acc + t_seq[i].d) { idx = i; cueStart = acc; break; }
-    acc += t_seq[i].d;
-  }
-  if (idx === -1) { tFinish(); return; }
-
-  if (idx !== t_idx) {
-    t_idx = idx;
-    var cue = t_seq[idx];
-    setBoxState('t-box', 't-lbl', 't-sub', 't-cdown', cue.t, cue.lbl, cue.sub);
-    triggerFlash({ up:'var(--up)', down:'var(--down)', hold:'var(--hold)', dead:'var(--dead)', rest:'var(--rest)' }[cue.t] || 'var(--muted)');
-    triggerAudio(cue.t);
-    var curSet   = getCurrentSet();
-    var totalSets = countSets(t_seq);
-    document.getElementById('t-sets').textContent = (curSet || '-') + ' / ' + totalSets;
-    updatePips(curSet, totalSets);
-    var next = t_seq[idx + 1];
-    document.getElementById('t-next').textContent = next ? 'NEXT → ' + next.lbl : 'NEXT → FINISH';
-    document.querySelectorAll('[id^="t-seq-"]').forEach(function(b, i) {
-      b.classList.remove('active', 'passed');
-      if (i < idx) b.classList.add('passed');
-      if (i === idx) { b.classList.add('active'); b.scrollIntoView({ block:'nearest', inline:'center', behavior:'smooth' }); }
-    });
-  }
-
-  var prog = (elapsed - cueStart) / t_seq[idx].d;
-  document.getElementById('t-cdown').style.transform = 'scaleX(' + (1 - prog) + ')';
-  t_raf = requestAnimationFrame(tLoop);
-}
-
-function tFinish() {
-  t_running = false; cancelAnimationFrame(t_raf);
-  var total = t_seq.reduce(function(s,c){ return s+c.d; }, 0);
-  var sets  = countSets(t_seq);
-  document.getElementById('t-fin-title').textContent = 'DRILL DONE';
-  document.getElementById('t-fin-sub').textContent   = t_drill.toUpperCase() + ' — ' + sets + ' sets';
-  document.getElementById('t-fin-sets').textContent  = sets;
-  document.getElementById('t-fin-time').textContent  = fmt(total);
-  document.getElementById('t-fin').classList.add('show');
-}
-
-function tStart() {
-  if (t_running) return;
-  t_seq = buildSeq();
-  if (!t_seq.length) return;
-  t_running = true; t_start = performance.now(); t_idx = -1;
-  document.getElementById('t-startBtn').disabled = true;
-  var sets = countSets(t_seq);
-  buildSeqTrack(t_seq, 't-seq');
-  buildPips(sets);
-  document.getElementById('t-sets').textContent = '0 / ' + sets;
-  t_raf = requestAnimationFrame(tLoop);
-}
-
-document.getElementById('t-startBtn').addEventListener('click', tStart);
-document.getElementById('t-resetBtn').addEventListener('click', tReset);
-
-// ─── Init ─────────────────────────────────────────────────────────────────
-document.getElementById('panel-challenge').style.display = 'flex';
-document.getElementById('panel-training').style.display  = 'none';
-
-// Audio button wiring — click cycles: off → beep → voice → off
-function cycleAudio() {
-  if (!audioEnabled) {
-    audioEnabled = true;
-    audioMode = 'beep';
-    try { getAudioCtx().resume(); } catch(e) {}
-  } else if (audioMode === 'beep') {
-    audioMode = 'voice';
-  } else {
-    audioEnabled = false;
-  }
-  updateAudioBtns();
-}
-document.getElementById('c-audioBtn').addEventListener('click', cycleAudio);
-document.getElementById('t-audioBtn').addEventListener('click', cycleAudio);
-
-cReset();
-selectDrill('iso');
-</script>
+<script src="app.js"></script>
 </body>
 </html>

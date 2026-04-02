@@ -1,0 +1,16 @@
+{
+  "name": "Bring Sally Up Trainer",
+  "short_name": "Sally Trainer",
+  "description": "Push-Up System Challenge and Training",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f4f5",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
