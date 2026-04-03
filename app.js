@@ -188,45 +188,73 @@ const setBoxState = (boxId, lblId, subId, cdownId, type, labelText, subText) => 
   cdown.style.background = colors[type] || 'var(--muted)';
 };
 
-// ─── Challenge sequence ───────────────────────────────────────────────────
-const C_SEQ = [
-  {t:'up',d:3.0,r:0 },
-  {t:'down',d:2.0,r:1 },{t:'up',d:1.5,r:1 },
-  {t:'down',d:2.0,r:2 },{t:'up',d:1.5,r:2 },
-  {t:'down',d:2.0,r:3 },{t:'up',d:1.5,r:3 },
-  {t:'down',d:2.0,r:4 },{t:'up',d:1.5,r:4 },
-  {t:'down',d:2.0,r:5 },{t:'up',d:1.5,r:5 },
-  {t:'down',d:2.0,r:6 },{t:'up',d:1.5,r:6 },
-  {t:'down',d:2.0,r:7 },{t:'up',d:1.5,r:7 },
-  {t:'down',d:2.0,r:8 },{t:'up',d:1.5,r:8 },
-  {t:'hold',d:12.0},
-  {t:'down',d:2.0,r:9 },{t:'up',d:1.5,r:9 },
-  {t:'down',d:2.0,r:10},{t:'up',d:1.5,r:10},
-  {t:'down',d:2.0,r:11},{t:'up',d:1.5,r:11},
-  {t:'down',d:2.0,r:12},{t:'up',d:1.5,r:12},
-  {t:'down',d:2.0,r:13},{t:'up',d:1.5,r:13},
-  {t:'hold',d:14.0},
-  {t:'down',d:2.0,r:14},{t:'up',d:1.5,r:14},
-  {t:'down',d:2.0,r:15},{t:'up',d:1.5,r:15},
-  {t:'down',d:2.0,r:16},{t:'up',d:1.5,r:16},
-  {t:'down',d:2.0,r:17},{t:'up',d:1.5,r:17},
-  {t:'down',d:2.0,r:18},{t:'up',d:1.5,r:18},
-  {t:'hold',d:16.0},
-  {t:'down',d:1.5,r:19},{t:'up',d:1.2,r:19},
-  {t:'down',d:1.5,r:20},{t:'up',d:1.2,r:20},
-  {t:'down',d:1.5,r:21},{t:'up',d:1.2,r:21},
-  {t:'down',d:1.5,r:22},{t:'up',d:1.2,r:22},
-  {t:'down',d:1.5,r:23},{t:'up',d:1.2,r:23},
-  {t:'down',d:1.5,r:24},{t:'up',d:1.2,r:24},
-  {t:'down',d:1.5,r:25},{t:'up',d:1.2,r:25},
-  {t:'down',d:1.5,r:26},{t:'up',d:1.2,r:26},
-  {t:'down',d:1.5,r:27},{t:'up',d:1.2,r:27},
-  {t:'down',d:1.5,r:28},{t:'up',d:1.2,r:28},
-  {t:'down',d:1.5,r:29},{t:'up',d:1.2,r:29},
-  {t:'down',d:1.5,r:30},{t:'up',d:1.2,r:30},
-  {t:'hold',d:10.0}
+// ─── Challenge cue timing data (81 BPM model, first cue at t=0) ──────────
+const UP_CUES = [
+  0.0, 5.9, 11.9, 17.8, 23.7, 29.6, 35.6, 41.5,       // Block 1 (8)
+  53.3, 59.3, 65.2, 71.1, 77.0,                          // Block 2 (5)
+  88.9, 94.8, 100.7, 106.7, 112.6,                       // Block 3 (5)
+  124.4, 130.4, 136.3, 142.2, 148.1, 154.1, 160.0,       // Block 4 (12)
+  165.9, 171.9, 177.8, 183.7, 189.6
 ];
-const C_TOTAL = C_SEQ.reduce((s, c) => s + c.d, 0);
+
+const DOWN_CUES = [
+  1.5, 7.4, 13.3, 19.3, 25.2, 31.1, 37.0, 43.0,         // Block 1 (8)
+  54.8, 60.7, 66.7, 72.6, 78.5,                           // Block 2 (5)
+  90.4, 96.3, 102.2, 108.1, 114.1,                        // Block 3 (5)
+  125.9, 131.8, 137.8, 143.7, 149.6, 155.6, 161.5,        // Block 4 (12)
+  167.4, 173.3, 179.3, 185.2, 191.1
+];
+
+const BRIDGE_HOLDS = [
+  { start: 43.0,  end: 53.3,  duration: 10.3, label: 'Bridge 1'      },
+  { start: 78.5,  end: 88.9,  duration: 10.4, label: 'Bridge 2'      },
+  { start: 114.1, end: 124.4, duration: 10.3, label: 'Bridge 3'      },
+  { start: 191.1, end: 207.4, duration: 16.3, label: 'Final Bridge'  }
+];
+
+const SONG_DURATION = 207.4; // seconds (~3:27)
+
+// ─── Challenge sequence (derived from timing data above) ─────────────────
+// Bridges replace the normal "down" phase — person goes down and holds at
+// the bottom.  Coming back up after a bridge completes that rep.
+// Segments: Block 1 = [0,16), Block 2 = [16,26), Block 3 = [26,36), Block 4 = [36,60)
+const _buildChallengeSeq = () => {
+  const bridgeStarts = new Set(BRIDGE_HOLDS.map(b => b.start));
+  const bridgeDurMap = new Map(BRIDGE_HOLDS.map(b => [b.start, b.duration]));
+  const r1 = (n) => +n.toFixed(1);
+  const seq = [];
+  let repNum = 0;
+  let upIdx = 1; // up[0] consumed by initial entry below
+
+  seq.push({ t: 'up', d: r1(DOWN_CUES[0] - UP_CUES[0]), r: 0 });
+
+  for (let di = 0; di < DOWN_CUES.length; di++) {
+    const downTime = DOWN_CUES[di];
+    if (bridgeStarts.has(downTime)) {
+      seq.push({ t: 'hold', d: bridgeDurMap.get(downTime) });
+      if (upIdx < UP_CUES.length) {
+        repNum++;
+        const nextDown = di + 1 < DOWN_CUES.length ? DOWN_CUES[di + 1] : null;
+        if (nextDown !== null) {
+          seq.push({ t: 'up', d: r1(nextDown - UP_CUES[upIdx]), r: repNum });
+        }
+        upIdx++;
+      }
+    } else {
+      repNum++;
+      seq.push({ t: 'down', d: r1(UP_CUES[upIdx] - downTime), r: repNum });
+      upIdx++;
+      const nextDown = di + 1 < DOWN_CUES.length ? DOWN_CUES[di + 1] : null;
+      if (nextDown !== null) {
+        seq.push({ t: 'up', d: r1(nextDown - UP_CUES[upIdx - 1]), r: repNum });
+      }
+    }
+  }
+  return seq;
+};
+const C_SEQ = _buildChallengeSeq();
+const C_MAX_REPS = C_SEQ.filter(c => c.t === 'up' && c.r > 0).length;
+const C_TOTAL = SONG_DURATION;
 const C_LABELS = { up: 'UP', down: 'DOWN', hold: 'HOLD' };
 const C_SUBS   = { up: 'Arms extended — starting position', down: 'Lower to bottom', hold: 'Stay down — isometric' };
 
@@ -251,7 +279,7 @@ const updateHighscoreDisplay = () => {
 const cDOM = {};
 
 const cUpdateDots = (done) => {
-  for (let i = 1; i <= 30; i++) {
+  for (let i = 1; i <= C_MAX_REPS; i++) {
     const d = document.getElementById('rdot-' + i);
     if (!d) continue;
     d.className = 'rdot' + (i <= done ? ' done' : (i === done + 1 ? ' current' : ''));
@@ -335,7 +363,7 @@ const cLoop = (ts) => {
     vibrate(cue.t === 'up' ? [50] : cue.t === 'down' ? [50, 50] : [100]);
     
     const done = cGetReps();
-    cDOM.reps.textContent = done + ' / 30';
+    cDOM.reps.textContent = done + ' / ' + C_MAX_REPS;
     cUpdateDots(done);
     
     const next = C_SEQ[idx + 1];
@@ -367,7 +395,7 @@ const cFinish = (survived) => {
   c_pauseTime = null;
   c_elapsedOffset = 0;
   
-  const doneReps = survived ? 30 : cGetReps();
+  const doneReps = survived ? C_MAX_REPS : cGetReps();
   if (survived) c_currentPct = 100;
   
   if (c_currentPct > c_highscore) {
@@ -376,7 +404,7 @@ const cFinish = (survived) => {
     updateHighscoreDisplay();
   }
   
-  cUpdateDots(survived ? 30 : doneReps);
+  cUpdateDots(survived ? C_MAX_REPS : doneReps);
   
   document.getElementById('c-startBtn').disabled = false;
   document.getElementById('c-pauseBtn').style.display = 'none';
@@ -385,13 +413,13 @@ const cFinish = (survived) => {
   
   document.getElementById('c-fin-title').textContent = survived ? 'DONE!' : 'TAPPED OUT';
   document.getElementById('c-fin-title').style.color = survived ? 'var(--up)' : 'var(--down)';
-  document.getElementById('c-fin-sub').textContent = survived ? '30 Reps · Survived' : `${doneReps} Reps · Failed`;
+  document.getElementById('c-fin-sub').textContent = survived ? `${C_MAX_REPS} Reps · Survived` : `${doneReps} Reps · Failed`;
   
-  cDOM.reps.textContent = (survived ? 30 : doneReps) + ' / 30';
+  cDOM.reps.textContent = (survived ? C_MAX_REPS : doneReps) + ' / ' + C_MAX_REPS;
   document.getElementById('c-fin-time').textContent = cDOM.elapsed.textContent;
   
   const finScore = document.getElementById('c-fin-score');
-  if (finScore) finScore.textContent = survived ? '30' : doneReps;
+  if (finScore) finScore.textContent = survived ? C_MAX_REPS : doneReps;
   
   document.getElementById('c-fin').classList.add('show');
 };
@@ -465,7 +493,7 @@ const cReset = () => {
     document.getElementById('c-resetBtn').style.display = 'none';
     cUpdateDots(0);
     setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', 'rest', 'READY', 'Bring Sally Up');
-    cDOM.reps.textContent = '0 / 30';
+    cDOM.reps.textContent = '0 / ' + C_MAX_REPS;
     cDOM.elapsed.textContent = '0:00';
     cDOM.remain.textContent = fmt(C_TOTAL);
     cDOM.prog.style.width = '0%';
@@ -491,7 +519,7 @@ const cReset = () => {
   setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', '', 'READY', 'Press Start to begin');
   cDOM.elapsed.textContent = '0:00';
   cDOM.remain.textContent  = fmt(C_TOTAL);
-  cDOM.reps.textContent    = '0 / 30';
+  cDOM.reps.textContent    = '0 / ' + C_MAX_REPS;
   cDOM.prog.style.width    = '0%';
   cDOM.progPct.textContent = '0%';
   cDOM.cdown.style.transform = 'scaleX(1)';
@@ -584,10 +612,10 @@ const DRILLS = [
       { key:'segment', label:'Segments (1–4)', min:1, max:4, step:1 }
     ],
     build: (cfg) => {
-      const seg1 = C_SEQ.slice(0,  16);
-      const seg2 = C_SEQ.slice(16, 28);
-      const seg3 = C_SEQ.slice(28, 42);
-      const seg4 = C_SEQ.slice(42);
+      const seg1 = C_SEQ.slice(0,  16); // Block 1: 8 pairs + bridge hold (16 entries)
+      const seg2 = C_SEQ.slice(16, 26); // Block 2: 5 pairs + bridge hold (10 entries)
+      const seg3 = C_SEQ.slice(26, 36); // Block 3: 5 pairs + bridge hold (10 entries)
+      const seg4 = C_SEQ.slice(36);     // Block 4: 12 pairs + final bridge (24 entries)
       const segs = [seg1, seg2, seg3, seg4];
       const result = [];
       
@@ -997,7 +1025,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Build Challenge seq track and rep dots once
   const cDotsRow = document.getElementById('c-dots');
-  for (let i = 1; i <= 30; i++) {
+  for (let i = 1; i <= C_MAX_REPS; i++) {
     const d = document.createElement('div');
     d.className = 'rdot';
     d.id = 'rdot-' + i;
