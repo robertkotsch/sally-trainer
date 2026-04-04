@@ -190,25 +190,25 @@ const setBoxState = (boxId, lblId, subId, cdownId, type, labelText, subText) => 
 
 // ─── Challenge cue timing data (81 BPM model, first cue at t=0) ──────────
 const UP_CUES = [
-  1.0, 8.0, 14.0, 19.0, 25.0, 31.0, 37.0, 42.0,          // Block 1 (8)
-  54.0, 59.3, 65.2, 71.1, 77.0,                          // Block 2 (5)
-  88.9, 94.8, 100.7, 106.7, 112.6,                       // Block 3 (5)
-  124.4, 130.4, 136.3, 142.2, 148.1, 154.1, 160.0,       // Block 4 (12)
-  165.9, 171.9, 177.8, 183.7, 192.0
+  1.0, 6.9, 12.9, 18.8, 24.7, 30.6, 36.6, 42.5,          // Block 1 (8)
+  54.0, 59.9, 65.9, 71.8, 77.7,                          // Block 2 (5)
+  88.9, 94.8, 100.8, 106.7, 112.6,                       // Block 3 (5)
+  124.4, 130.3, 136.3, 142.2, 148.1, 154.0, 160.0,       // Block 4 (12)
+  165.9, 171.8, 177.7, 183.7, 192.0
 ];
 
 const DOWN_CUES = [
-  3.0, 10.0, 16.0, 21.0, 27.0, 33.0, 38.0, 44.0,         // Block 1 (8)
-  56.0, 60.7, 66.7, 72.6, 78.5,                          // Block 2 (5)
-  90.4, 96.3, 102.2, 108.1, 114.1,                       // Block 3 (5)
-  125.9, 131.8, 137.8, 143.7, 149.6, 155.6, 161.5,       // Block 4 (12)
-  167.4, 173.3, 179.3, 185.2, 194.0
+  3.0, 8.9, 14.9, 20.8, 26.7, 32.6, 38.6, 44.5,          // Block 1 (8)
+  56.0, 61.9, 67.9, 73.8, 79.7,                          // Block 2 (5)
+  90.9, 96.8, 102.8, 108.7, 114.6,                       // Block 3 (5)
+  126.4, 132.3, 138.3, 144.2, 150.1, 156.0, 162.0,       // Block 4 (12)
+  167.9, 173.8, 179.7, 185.7, 194.0
 ];
 
 const BRIDGE_HOLDS = [
-  { downTime: 44.0, holdStart: 48.0, end: 54.0, label: 'Bridge 1' },
-  { downTime: 78.5, holdStart: 82.5, end: 88.9, label: 'Bridge 2' },
-  { downTime: 114.1, holdStart: 118.1, end: 124.4, label: 'Bridge 3' },
+  { downTime: 44.5, holdStart: 48.5, end: 54.0, label: 'Bridge 1' },
+  { downTime: 79.7, holdStart: 83.7, end: 88.9, label: 'Bridge 2' },
+  { downTime: 114.6, holdStart: 118.6, end: 124.4, label: 'Bridge 3' },
   { downTime: 194.0, holdStart: 198.0, end: 205.0, label: 'Final Bridge' }
 ];
 
