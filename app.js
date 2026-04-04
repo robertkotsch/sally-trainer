@@ -190,64 +190,62 @@ const setBoxState = (boxId, lblId, subId, cdownId, type, labelText, subText) => 
 
 // ─── Challenge cue timing data (81 BPM model, first cue at t=0) ──────────
 const UP_CUES = [
-  0.0, 5.9, 11.9, 17.8, 23.7, 29.6, 35.6, 41.5,       // Block 1 (8)
-  53.3, 59.3, 65.2, 71.1, 77.0,                          // Block 2 (5)
+  1.0, 8.0, 14.0, 19.0, 25.0, 31.0, 37.0, 42.0,          // Block 1 (8)
+  54.0, 59.3, 65.2, 71.1, 77.0,                          // Block 2 (5)
   88.9, 94.8, 100.7, 106.7, 112.6,                       // Block 3 (5)
   124.4, 130.4, 136.3, 142.2, 148.1, 154.1, 160.0,       // Block 4 (12)
-  165.9, 171.9, 177.8, 183.7, 189.6
+  165.9, 171.9, 177.8, 183.7, 192.0
 ];
 
 const DOWN_CUES = [
-  1.5, 7.4, 13.3, 19.3, 25.2, 31.1, 37.0, 43.0,         // Block 1 (8)
-  54.8, 60.7, 66.7, 72.6, 78.5,                           // Block 2 (5)
-  90.4, 96.3, 102.2, 108.1, 114.1,                        // Block 3 (5)
-  125.9, 131.8, 137.8, 143.7, 149.6, 155.6, 161.5,        // Block 4 (12)
-  167.4, 173.3, 179.3, 185.2, 191.1
+  3.0, 10.0, 16.0, 21.0, 27.0, 33.0, 38.0, 44.0,         // Block 1 (8)
+  56.0, 60.7, 66.7, 72.6, 78.5,                          // Block 2 (5)
+  90.4, 96.3, 102.2, 108.1, 114.1,                       // Block 3 (5)
+  125.9, 131.8, 137.8, 143.7, 149.6, 155.6, 161.5,       // Block 4 (12)
+  167.4, 173.3, 179.3, 185.2, 194.0
 ];
 
 const BRIDGE_HOLDS = [
-  { start: 43.0,  end: 53.3,  duration: 10.3, label: 'Bridge 1'      },
-  { start: 78.5,  end: 88.9,  duration: 10.4, label: 'Bridge 2'      },
-  { start: 114.1, end: 124.4, duration: 10.3, label: 'Bridge 3'      },
-  { start: 191.1, end: 207.4, duration: 16.3, label: 'Final Bridge'  }
+  { downTime: 44.0, holdStart: 48.0, end: 54.0, label: 'Bridge 1' },
+  { downTime: 78.5, holdStart: 82.5, end: 88.9, label: 'Bridge 2' },
+  { downTime: 114.1, holdStart: 118.1, end: 124.4, label: 'Bridge 3' },
+  { downTime: 194.0, holdStart: 198.0, end: 205.0, label: 'Final Bridge' }
 ];
 
-const SONG_DURATION = 207.4; // seconds (~3:27)
+const SONG_DURATION = 205.0; // seconds (~3:25)
 
 // ─── Challenge sequence (derived from timing data above) ─────────────────
-// Bridges replace the normal "down" phase — person goes down and holds at
-// the bottom.  Coming back up after a bridge completes that rep.
+// Bridges replace the normal "down" phase or extend it.
+// Person goes down and holds at the bottom. Coming back up completes the rep.
 // Segments: Block 1 = [0,16), Block 2 = [16,26), Block 3 = [26,36), Block 4 = [36,60)
 const _buildChallengeSeq = () => {
-  const bridgeStarts = new Set(BRIDGE_HOLDS.map(b => b.start));
-  const bridgeDurMap = new Map(BRIDGE_HOLDS.map(b => [b.start, b.duration]));
+  const bridgeMap = new Map(BRIDGE_HOLDS.map(b => [b.downTime, b]));
   const r1 = (n) => +n.toFixed(1);
   const seq = [];
   let repNum = 0;
-  let upIdx = 1; // up[0] consumed by initial entry below
 
-  seq.push({ t: 'up', d: r1(DOWN_CUES[0] - UP_CUES[0]), r: 0 });
+  for (let i = 0; i < UP_CUES.length; i++) {
+    repNum++;
+    // For the very first cue, include the pre-start silence/wait into the UP duration
+    const upTime = i === 0 ? 0 : UP_CUES[i];
+    const downTime = DOWN_CUES[i];
+    
+    seq.push({ t: 'up', d: r1(downTime - upTime), r: repNum });
 
-  for (let di = 0; di < DOWN_CUES.length; di++) {
-    const downTime = DOWN_CUES[di];
-    if (bridgeStarts.has(downTime)) {
-      seq.push({ t: 'hold', d: bridgeDurMap.get(downTime) });
-      if (upIdx < UP_CUES.length) {
-        repNum++;
-        const nextDown = di + 1 < DOWN_CUES.length ? DOWN_CUES[di + 1] : null;
-        if (nextDown !== null) {
-          seq.push({ t: 'up', d: r1(nextDown - UP_CUES[upIdx]), r: repNum });
-        }
-        upIdx++;
+    const nextUp = i + 1 < UP_CUES.length ? UP_CUES[i + 1] : SONG_DURATION;
+    
+    if (bridgeMap.has(downTime)) {
+      const b = bridgeMap.get(downTime);
+      if (b.holdStart > downTime) {
+        seq.push({ t: 'down', d: r1(b.holdStart - downTime), r: repNum });
+      }
+      seq.push({ t: 'hold', d: r1(b.end - Math.max(b.holdStart, downTime)) });
+      
+      if (nextUp > b.end) {
+        seq.push({ t: 'hold', d: r1(nextUp - b.end) }); 
       }
     } else {
-      repNum++;
-      seq.push({ t: 'down', d: r1(UP_CUES[upIdx] - downTime), r: repNum });
-      upIdx++;
-      const nextDown = di + 1 < DOWN_CUES.length ? DOWN_CUES[di + 1] : null;
-      if (nextDown !== null) {
-        seq.push({ t: 'up', d: r1(nextDown - UP_CUES[upIdx - 1]), r: repNum });
-      }
+      seq.push({ t: 'down', d: r1(nextUp - downTime), r: repNum });
     }
   }
   return seq;

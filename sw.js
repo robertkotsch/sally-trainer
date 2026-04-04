@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sally-v1.8';
+const CACHE_NAME = 'sally-v1.11';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
