@@ -85,18 +85,18 @@ export const DRILLS = [
   /* ── 4. Dead-Stop Press ────────────────────── diff 2 (Med) ── */
   {
     id: 'dead', title: 'Dead-Stop Press', diff: 2,
-    desc: 'Full pause at bottom, release tension, press from zero. Builds raw concentric strength.',
-    defaults: { sets: 4, reps: 8, pauseSec: 2, restSec: 60 },
+    desc: 'Coming to a full stop on pins/floor, release tension, then press. Builds raw concentric power.',
+    defaults: { sets: 4, reps: 8, stopSec: 2, restSec: 60 },
     fields: [
-      { key:'sets',     label:'Sets',                    min:2,  max:8,   step:1  },
-      { key:'reps',     label:'Reps per Set',             min:4,  max:20,  step:2  },
-      { key:'pauseSec', label:'Bottom Pause (sec)',        min:1,  max:5,   step:1  },
-      { key:'restSec',  label:'Rest Between Sets (sec)',   min:30, max:120, step:10 }
+      { key:'sets',    label:'Sets',                    min:2,  max:8,   step:1  },
+      { key:'reps',    label:'Reps per Set',             min:4,  max:20,  step:2  },
+      { key:'stopSec', label:'Dead-Stop (sec)',          min:1,  max:5,   step:1  },
+      { key:'restSec', label:'Rest Between Sets (sec)',   min:30, max:120, step:10 }
     ],
     build: (cfg) => buildSetLoop(cfg, (seq, i, c) => {
       for (let r = 0; r < c.reps; r++) {
-        seq.push({ t:'dead', d:c.pauseSec, lbl:'PAUSE', sub:`Release tension · Rep ${r + 1}/${c.reps}`, sn:i + 1 });
-        seq.push({ t:'up',   d:1.2,        lbl:'UP',    sub:'Press from dead stop', sn:i + 1 });
+        seq.push({ t:'dead', d:c.stopSec, lbl:'DEAD-STOP', sub:`Release tension · Rep ${r + 1}/${c.reps}`, sn:i + 1 });
+        seq.push({ t:'up',   d:1.2,        lbl:'UP',        sub:'Press from ground zero', sn:i + 1 });
         if (r < c.reps - 1)
           seq.push({ t:'down', d:1.5, lbl:'DOWN', sub:'Lower with control', sn:i + 1 });
       }

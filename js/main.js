@@ -43,7 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const b = document.createElement('div');
       b.className = 'sblk t-' + cue.t;
       b.id = 'cs-' + i;
-      b.textContent = cue.t === 'down' ? 'DWN' : cue.t === 'hold' ? 'HLD' : cue.t === 'rest' ? 'RST' : cue.t === 'dead' ? 'END' : 'UP';
+      b.textContent = cue.t === 'down' ? 'DWN' : cue.t === 'hold' ? 'HLD' : cue.t === 'rest' ? 'RST' : cue.t === 'dead' ? 'STP' : 'UP';
       b.style.width = Math.max(24, cue.d * 12) + 'px';
       cTrack.appendChild(b);
     });

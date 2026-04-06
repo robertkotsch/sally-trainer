@@ -120,7 +120,7 @@ const buildSeqTrack = (seq, trackId) => {
     const b = document.createElement('div');
     b.className = 'sblk t-' + cue.t;
     b.id = trackId + '-' + i;
-    b.textContent = cue.t === 'down' ? 'DWN' : cue.t === 'hold' ? 'HLD' : cue.t === 'rest' ? 'RST' : cue.t === 'dead' ? 'END' : 'UP';
+    b.textContent = cue.t === 'down' ? 'DWN' : cue.t === 'hold' ? 'HLD' : cue.t === 'rest' ? 'RST' : cue.t === 'dead' ? 'STP' : 'UP';
     b.style.width = Math.max(24, cue.d * 12) + 'px';
     track.appendChild(b);
   });
@@ -184,7 +184,9 @@ const tHardReset = () => {
   t_total = 0;
   t_elapsedOffset = 0;
   clearFlash();
+  document.getElementById('pause-overlay').classList.remove('show');
   
+  document.getElementById('t-startBtn').style.display = 'inline-block';
   document.getElementById('t-startBtn').disabled = false;
   document.getElementById('t-pauseBtn').style.display = 'none';
   document.getElementById('t-resetBtn').style.display = 'none';
@@ -278,12 +280,14 @@ export const tFinish = (completed) => {
   t_pauseTime = null;
   t_elapsedOffset = 0;
   clearFlash();
+  document.getElementById('pause-overlay').classList.remove('show');
   const sets  = countSets(t_seq);
+  document.getElementById('t-startBtn').style.display = 'inline-block';
   document.getElementById('t-startBtn').disabled = false;
   document.getElementById('t-pauseBtn').style.display = 'none';
   document.getElementById('t-resetBtn').style.display = 'none';
   document.getElementById('t-fin-title').textContent = completed ? 'DRILL DONE' : 'DRILL ABORTED';
-  document.getElementById('t-fin-title').style.color = completed ? 'var(--hold)' : 'var(--down)';
+  document.getElementById('t-fin-title').style.color = completed ? 'var(--up)' : 'var(--death)';
   document.getElementById('t-fin-sub').textContent   = t_drill.toUpperCase() + ' — ' + (completed ? sets + ' sets' : 'Incomplete');
   document.getElementById('t-fin-sets').textContent  = completed ? sets : (getCurrentSet() || 0);
   document.getElementById('t-fin-time').textContent  = tDOM.elapsed.textContent;
@@ -296,6 +300,7 @@ export const tStart = () => {
     t_paused = false;
     t_start = performance.now() - t_elapsedOffset;
     document.getElementById('t-pauseBtn').textContent = 'Pause';
+    document.getElementById('pause-overlay').classList.remove('show');
     resumeAudioCtx();
     
     if (t_idx >= 0 && t_idx < t_seq.length) {
@@ -316,6 +321,7 @@ export const tStart = () => {
   t_elapsedOffset = 0;
   t_countingDown = true;
   t_countdownMs = 3000;
+  document.getElementById('t-startBtn').style.display = 'none';
   document.getElementById('t-startBtn').disabled = true;
   document.getElementById('t-pauseBtn').textContent = 'Pause';
   document.getElementById('t-pauseBtn').style.display = 'inline-block';
@@ -338,6 +344,7 @@ export const tPause = () => {
     t_elapsedOffset = performance.now() - t_start;
     setBoxState('t-box', 't-lbl', 't-sub', 't-cdown', 'rest', 'PAUSED', 'Take a breath');
     document.getElementById('t-pauseBtn').textContent = 'Resume';
+    document.getElementById('pause-overlay').classList.add('show');
     tDOM.cdown.style.transform = 'scaleX(1)';
   }
 };

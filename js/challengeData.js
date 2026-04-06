@@ -49,5 +49,5 @@ export const buildChallengeSeq = () => {
 export const C_SEQ      = buildChallengeSeq();
 export const C_MAX_REPS = C_SEQ.filter(c => c.t === 'up' && c.r > 0).length;
 export const C_TOTAL    = SONG_DURATION;
-export const C_LABELS   = { up: 'UP', down: 'DOWN', hold: 'HOLD', rest: 'READY' };
-export const C_SUBS     = { up: 'Arms extended — starting position', down: 'Lower to bottom', hold: 'Stay down — isometric', rest: 'Wait for the beat' };
+export const C_LABELS   = { up: 'UP', down: 'DOWN', hold: 'HOLD', rest: 'READY', dead: 'DEAD-STOP' };
+export const C_SUBS     = { up: 'Arms extended — starting position', down: 'Lower to bottom', hold: 'Stay down — isometric', rest: 'Wait for the beat', dead: 'Release all tension' };

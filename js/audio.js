@@ -58,7 +58,7 @@ const BEEP_FREQS = { up: 880, down: 220, hold: 440, dead: 330, rest: 200, count:
 export const triggerAudio = (type) => {
   if (!audioEnabled) return;
   if (audioMode === 'voice' && type !== 'count') {
-    speakWord(type === 'dead' ? 'pause' : type);
+    speakWord(type === 'dead' ? 'stop' : type);
   } else {
     playBeep(BEEP_FREQS[type] || 440, 0.15);
   }

@@ -144,6 +144,7 @@ export const cFinish = (survived) => {
   c_pauseTime = null;
   c_elapsedOffset = 0;
   clearFlash();
+  document.getElementById('pause-overlay').classList.remove('show');
   
   const doneReps = survived ? C_MAX_REPS : cGetReps();
   if (survived) c_currentPct = 100;
@@ -156,13 +157,14 @@ export const cFinish = (survived) => {
   
   cUpdateDots(survived ? C_MAX_REPS : doneReps);
   
+  document.getElementById('c-startBtn').style.display = 'inline-block';
   document.getElementById('c-startBtn').disabled = false;
   document.getElementById('c-pauseBtn').style.display = 'none';
   document.getElementById('c-deathBtn').style.display = 'none';
   document.getElementById('c-resetBtn').style.display = 'inline-block';
   
   document.getElementById('c-fin-title').textContent = survived ? 'DONE!' : 'TAPPED OUT';
-  document.getElementById('c-fin-title').style.color = survived ? 'var(--up)' : 'var(--down)';
+  document.getElementById('c-fin-title').style.color = survived ? 'var(--up)' : 'var(--death)';
   document.getElementById('c-fin-sub').textContent = survived ? `${C_MAX_REPS} Reps · Survived` : `${doneReps} Reps · Failed`;
   
   cDOM.reps.textContent = (survived ? C_MAX_REPS : doneReps) + ' / ' + C_MAX_REPS;
@@ -181,6 +183,7 @@ export const cStart = () => {
     c_paused = false;
     c_start = performance.now() - c_elapsedOffset;
     document.getElementById('c-pauseBtn').textContent = 'Pause';
+    document.getElementById('pause-overlay').classList.remove('show');
     resumeAudioCtx();
     
     if (c_idx >= 0 && c_idx < C_SEQ.length) {
@@ -204,6 +207,7 @@ export const cStart = () => {
   c_countingDown = true;
   c_countdownMs = 3000;
   
+  document.getElementById('c-startBtn').style.display = 'none';
   document.getElementById('c-startBtn').disabled = true;
   document.getElementById('c-pauseBtn').textContent = 'Pause';
   document.getElementById('c-pauseBtn').style.display = 'inline-block';
@@ -228,6 +232,7 @@ export const cPause = () => {
     
     setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', 'rest', 'PAUSED', 'Take a breath');
     document.getElementById('c-pauseBtn').textContent = 'Resume';
+    document.getElementById('pause-overlay').classList.add('show');
     cDOM.cdown.style.transform = 'scaleX(1)';
   }
 };
@@ -248,8 +253,10 @@ export const cReset = () => {
   c_idx = -1;
   c_start = null;
   c_elapsedOffset = 0;
+  document.getElementById('pause-overlay').classList.remove('show');
   c_currentPct = 0;
 
+  document.getElementById('c-startBtn').style.display = 'inline-block';
   document.getElementById('c-startBtn').disabled = false;
   document.getElementById('c-pauseBtn').style.display = 'none';
   document.getElementById('c-deathBtn').style.display = 'none';
