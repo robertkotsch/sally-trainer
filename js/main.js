@@ -59,7 +59,11 @@ document.addEventListener("DOMContentLoaded", () => {
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
       
-      const colors = { iso:'var(--hold)', dead:'var(--dead)', endure:'var(--up)', ramp:'var(--hold)' };
+      const colors = {
+        tempo:'var(--up)', endure:'var(--up)',
+        iso:'var(--hold)', dead:'var(--dead)',
+        ladder:'var(--down)', ramp:'var(--hold)'
+      };
       card.innerHTML =
         `<div class="dcard-title" style="color:${colors[dr.id]||'var(--text)'}">${dr.title}</div>
          <div class="dcard-desc">${dr.desc}</div>
