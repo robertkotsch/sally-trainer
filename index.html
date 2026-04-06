@@ -24,9 +24,7 @@
     <meta property="og:type" content="website">
     
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Teko:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="fonts/fonts.css">
 
     <!-- Styles -->
     <link rel="stylesheet" href="styles.css">
@@ -35,6 +33,7 @@
 
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <button id="theme-toggle" class="theme-toggle" aria-label="Theme: Auto" title="Theme: Auto">🌗</button>
+<button id="info-btn" class="info-toggle" aria-label="Privacy Info" title="Privacy Info">ⓘ</button>
 
 <div class="flash" id="flash"></div>
 
@@ -67,6 +66,7 @@
         <div class="main-pct" id="c-prog-pct" aria-hidden="true">0%</div>
         <div class="pct-highscore-wrap">
           <div class="pct-highscore" id="c-highscore">BEST: 0</div>
+          <button class="btn-hs-reset" id="hs-reset-btn" aria-label="Reset High Score" title="Reset High Score">↺</button>
         </div>
       </div>
 
@@ -200,6 +200,21 @@
     <button class="btn btn-go" id="t-fin-again">Again</button>
     <button class="btn btn-off" id="t-fin-close">Close</button>
   </div>
+</div>
+
+<div class="fin-overlay" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+  <div class="fin-title" id="info-title" style="font-size: 2.5rem; color:var(--text); margin-bottom: 16px;">Privacy</div>
+  <div class="fin-sub" style="text-transform: none; text-align: left; max-width: 320px; color: var(--muted); font-size: 0.85rem; line-height: 1.5; margin-bottom: 32px; letter-spacing: 0.05em;">
+    This application uses your browser's local storage solely to save your high score directly on your device. We do not track you or collect any personal data.
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-off" id="info-close">Close</button>
+  </div>
+</div>
+
+<div class="update-toast" id="update-toast" role="alert" aria-live="assertive" style="display:none;">
+  <div class="update-toast-txt">NEW VERSION AVAIL.</div>
+  <button class="btn btn-go update-btn" id="update-toast-btn">UPDATE</button>
 </div>
 
 <script type="module" src="js/main.js"></script>

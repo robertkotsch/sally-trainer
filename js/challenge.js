@@ -30,6 +30,14 @@ export const updateHighscoreDisplay = () => {
   if (el) el.textContent = 'BEST: ' + Math.floor(c_highscore) + '%';
 };
 
+export const resetHighscore = () => {
+  if (confirm('Are you sure you want to reset your high score?')) {
+    c_highscore = 0;
+    localStorage.removeItem('sallyHighscorePct');
+    updateHighscoreDisplay();
+  }
+};
+
 const cUpdateDots = (done) => {
   for (let i = 1; i <= C_MAX_REPS; i++) {
     const d = document.getElementById('rdot-' + i);

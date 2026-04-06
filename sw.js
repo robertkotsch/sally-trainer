@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sally-v1.19';
+const CACHE_NAME = 'sally-v1.21';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -18,14 +18,11 @@ const ASSETS_TO_CACHE = [
   './favicon.png',
   './icon-192.png',
   './icon-512.png',
-  './fonts/bebas-0.woff2',
-  './fonts/bebas-1.woff2',
-  './fonts/dm-mono-2.woff2',
-  './fonts/dm-mono-3.woff2',
-  './fonts/dm-mono-4.woff2',
-  './fonts/dm-mono-5.woff2',
-  './fonts/dm-mono-6.woff2',
-  './fonts/dm-mono-7.woff2'
+  './fonts/fonts.css',
+  './fonts/J7aHnp1uDWRBEqV98dVQztYldFcLowEF.woff2',
+  './fonts/LYjYdG7kmE0gV69VVPPdFl06VN_JHIS01zO0vg.woff2',
+  './fonts/LYjYdG7kmE0gV69VVPPdFl06VN_JHIS11zM.woff2',
+  './fonts/LYjYdG7kmE0gV69VVPPdFl06VN_JHIS71zO0vg.woff2'
 ];
 
 // Helper to fix Safari "Response served by service worker has redirections"
@@ -62,7 +59,15 @@ self.addEventListener('install', (event) => {
       }
     })
   );
-  self.skipWaiting();
+  // We no longer call self.skipWaiting() automatically.
+  // Instead we wait for the user to explicitly accept the update.
+});
+
+// Listen for SKIP_WAITING message from main.js when user clicks update
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 // Activate Event: Cleanup old caches

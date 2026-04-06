@@ -1,7 +1,7 @@
 import { toggleTheme } from './theme.js';
 import { updateAudioBtns, cycleAudio } from './audio.js';
 import { C_SEQ, C_MAX_REPS } from './challengeData.js';
-import { initChallenge, cStart, cPause, cDeath, cReset } from './challenge.js';
+import { initChallenge, cStart, cPause, cDeath, cReset, resetHighscore } from './challenge.js';
 import { initTraining, tStart, tPause, tReset, selectDrill } from './training.js';
 import { DRILLS } from './drills.js';
 
@@ -89,6 +89,9 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById('c-pauseBtn').addEventListener('click', cPause);
   document.getElementById('c-deathBtn').addEventListener('click', cDeath);
   document.getElementById('c-resetBtn').addEventListener('click', cReset);
+  
+  const hsBtn = document.getElementById('hs-reset-btn');
+  if (hsBtn) hsBtn.addEventListener('click', resetHighscore);
 
   // Training Control wiring
   document.getElementById('t-startBtn').addEventListener('click', tStart);
@@ -100,6 +103,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById('c-fin-close').addEventListener('click', () => document.getElementById('c-fin').classList.remove('show'));
   document.getElementById('t-fin-again').addEventListener('click', () => { tReset(); document.getElementById('t-fin').classList.remove('show'); });
   document.getElementById('t-fin-close').addEventListener('click', () => document.getElementById('t-fin').classList.remove('show'));
+
+  // Info overlay
+  document.getElementById('info-btn').addEventListener('click', () => document.getElementById('info-modal').classList.add('show'));
+  document.getElementById('info-close').addEventListener('click', () => document.getElementById('info-modal').classList.remove('show'));
 
   // Tab switching
   const tabs = document.querySelectorAll('[role="tab"]');
@@ -128,12 +135,42 @@ document.addEventListener("DOMContentLoaded", () => {
   initTraining(tDOM);
   updateAudioBtns();
 
-  // Service Worker Registration
+  // Service Worker Registration with Update Notification
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js')
-        .then((reg) => console.log('[Service Worker] Registered', reg.scope))
+        .then((reg) => {
+          console.log('[Service Worker] Registered', reg.scope);
+          
+          // Listen for new service worker waiting to install
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            newWorker.addEventListener('statechange', () => {
+              // Only show update notification if there's already a service worker controlling the page
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                const toast = document.getElementById('update-toast');
+                const btn = document.getElementById('update-toast-btn');
+                if (toast && btn) {
+                  toast.style.display = 'flex';
+                  btn.onclick = () => {
+                    toast.style.display = 'none';
+                    newWorker.postMessage({ type: 'SKIP_WAITING' });
+                  };
+                }
+              }
+            });
+          });
+        })
         .catch((err) => console.log('[Service Worker] Registration failed', err));
+        
+      // Reload once when the new worker takes over
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
     });
   }
 });
