@@ -182,6 +182,16 @@ export const cStart = () => {
     c_start = performance.now() - c_elapsedOffset;
     document.getElementById('c-pauseBtn').textContent = 'Pause';
     resumeAudioCtx();
+    
+    if (c_idx >= 0 && c_idx < C_SEQ.length) {
+      const cue = C_SEQ[c_idx];
+      const sub = (cue.t === 'up' && cue.r === 0) ? 'Get into position — arms extended' 
+                : (cue.t === 'up' ? 'Push up · Rep ' + cue.r 
+                : cue.t === 'down' ? 'Lower to bottom · Rep ' + cue.r 
+                : 'Stay down — isometric hold');
+      setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', cue.t, C_LABELS[cue.t], sub);
+    }
+    
     c_raf = requestAnimationFrame(cLoop);
     return;
   }

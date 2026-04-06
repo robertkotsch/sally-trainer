@@ -297,6 +297,12 @@ export const tStart = () => {
     t_start = performance.now() - t_elapsedOffset;
     document.getElementById('t-pauseBtn').textContent = 'Pause';
     resumeAudioCtx();
+    
+    if (t_idx >= 0 && t_idx < t_seq.length) {
+      const cue = t_seq[t_idx];
+      setBoxState('t-box', 't-lbl', 't-sub', 't-cdown', cue.t, cue.lbl, cue.sub);
+    }
+    
     t_raf = requestAnimationFrame(tLoop);
     return;
   }
