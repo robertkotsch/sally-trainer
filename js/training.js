@@ -120,8 +120,8 @@ const buildSeqTrack = (seq, trackId) => {
     const b = document.createElement('div');
     b.className = 'sblk t-' + cue.t;
     b.id = trackId + '-' + i;
-    b.textContent = cue.t.substring(0, 3).toUpperCase();
-    b.style.width = Math.max(26, cue.d * 6) + 'px';
+    b.textContent = cue.t === 'down' ? 'DWN' : cue.t === 'hold' ? 'HLD' : cue.t === 'rest' ? 'RST' : cue.t === 'dead' ? 'END' : 'UP';
+    b.style.width = Math.max(24, cue.d * 12) + 'px';
     track.appendChild(b);
   });
 };

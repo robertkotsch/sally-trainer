@@ -1,61 +1,46 @@
 /**
- * Challenge timing data (81 BPM model, first cue at t=0)
+ * Mathematically derived Challenge timing data
+ * 34 total cycles of 6.0s = 204s. Offset = 2s. Total = 206s (3m26s)
  */
-export const UP_CUES = [
-  1.0, 6.9, 12.9, 18.8, 24.7, 30.6, 36.6, 42.5,          // Block 1 (8)
-  54.0, 59.9, 65.9, 71.8, 77.7,                          // Block 2 (5)
-  88.9, 94.8, 100.8, 106.7, 112.6,                       // Block 3 (5)
-  124.4, 130.3, 136.3, 142.2, 148.1, 154.0, 160.0,       // Block 4 (12)
-  165.9, 171.8, 177.7, 183.7, 192.0
-];
 
-export const DOWN_CUES = [
-  3.0, 8.9, 14.9, 20.8, 26.7, 32.6, 38.6, 44.5,          // Block 1 (8)
-  56.0, 61.9, 67.9, 73.8, 79.7,                          // Block 2 (5)
-  90.9, 96.8, 102.8, 108.7, 114.6,                       // Block 3 (5)
-  126.4, 132.3, 138.3, 144.2, 150.1, 156.0, 162.0,       // Block 4 (12)
-  167.9, 173.8, 179.7, 185.7, 194.0
-];
+export const OFFSET = 2.0;
+export const CYCLE_DUR = 6.0;
+export const UP_DUR = 2.0;
 
-export const BRIDGE_HOLDS = [
-  { downTime: 44.5, holdStart: 48.5, end: 54.0, label: 'Bridge 1' },
-  { downTime: 79.7, holdStart: 83.7, end: 88.9, label: 'Bridge 2' },
-  { downTime: 114.6, holdStart: 118.6, end: 124.4, label: 'Bridge 3' },
-  { downTime: 194.0, holdStart: 198.0, end: 205.0, label: 'Final Bridge' }
-];
+// Number of reps per block
+export const BLOCKS = [8, 5, 5, 12];
+// Cycles of extended hold after each block
+export const HOLDS = [1, 1, 1, 1];
 
-export const SONG_DURATION = 205.0; // seconds (~3:25)
+export const SONG_DURATION = OFFSET + (34 * CYCLE_DUR); // 206.0
 
-/**
- * Builds the workout sequence from cues.
- */
 export const buildChallengeSeq = () => {
-  const bridgeMap = new Map(BRIDGE_HOLDS.map(b => [b.downTime, b]));
-  const r1 = (n) => +n.toFixed(1);
   const seq = [];
   let repNum = 0;
 
-  for (let i = 0; i < UP_CUES.length; i++) {
-    repNum++;
-    const upTime = i === 0 ? 0 : UP_CUES[i];
-    const downTime = DOWN_CUES[i];
-    
-    seq.push({ t: 'up', d: r1(downTime - upTime), r: repNum });
+  if (OFFSET > 0) {
+    seq.push({ t: 'rest', d: OFFSET, r: 0 });
+  }
 
-    const nextUp = i + 1 < UP_CUES.length ? UP_CUES[i + 1] : SONG_DURATION;
+  for (let b = 0; b < BLOCKS.length; b++) {
+    const reps = BLOCKS[b];
+    const holdCycles = HOLDS[b];
     
-    if (bridgeMap.has(downTime)) {
-      const b = bridgeMap.get(downTime);
-      if (b.holdStart > downTime) {
-        seq.push({ t: 'down', d: r1(b.holdStart - downTime), r: repNum });
-      }
-      seq.push({ t: 'hold', d: r1(b.end - Math.max(b.holdStart, downTime)) });
+    for (let r = 0; r < reps; r++) {
+      repNum++;
+      const isLastRepInBlock = (r === reps - 1);
       
-      if (nextUp > b.end) {
-        seq.push({ t: 'hold', d: r1(nextUp - b.end) }); 
+      // UP phase
+      seq.push({ t: 'up', d: UP_DUR, r: repNum });
+      
+      // DOWN phase
+      const downDur = CYCLE_DUR - UP_DUR; 
+      seq.push({ t: 'down', d: downDur, r: repNum });
+      
+      // Extended Hold follows the last DOWN in the block
+      if (isLastRepInBlock && holdCycles > 0) {
+        seq.push({ t: 'hold', d: holdCycles * CYCLE_DUR });
       }
-    } else {
-      seq.push({ t: 'down', d: r1(nextUp - downTime), r: repNum });
     }
   }
   return seq;
@@ -64,5 +49,5 @@ export const buildChallengeSeq = () => {
 export const C_SEQ      = buildChallengeSeq();
 export const C_MAX_REPS = C_SEQ.filter(c => c.t === 'up' && c.r > 0).length;
 export const C_TOTAL    = SONG_DURATION;
-export const C_LABELS   = { up: 'UP', down: 'DOWN', hold: 'HOLD' };
-export const C_SUBS     = { up: 'Arms extended — starting position', down: 'Lower to bottom', hold: 'Stay down — isometric' };
+export const C_LABELS   = { up: 'UP', down: 'DOWN', hold: 'HOLD', rest: 'READY' };
+export const C_SUBS     = { up: 'Arms extended — starting position', down: 'Lower to bottom', hold: 'Stay down — isometric', rest: 'Wait for the beat' };
