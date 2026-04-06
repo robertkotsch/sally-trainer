@@ -1,0 +1,132 @@
+import { toggleTheme } from './theme.js';
+import { updateAudioBtns, cycleAudio } from './audio.js';
+import { C_SEQ, C_MAX_REPS } from './challengeData.js';
+import { initChallenge, cStart, cPause, cDeath, cReset } from './challenge.js';
+import { initTraining, tStart, tPause, tReset, selectDrill } from './training.js';
+import { DRILLS } from './drills.js';
+
+document.addEventListener("DOMContentLoaded", () => {
+  const cDOM = {
+    elapsed: document.getElementById('c-elapsed'),
+    remain: document.getElementById('c-remain'),
+    prog: document.getElementById('c-prog'),
+    progPct: document.getElementById('c-prog-pct'),
+    reps: document.getElementById('c-reps'),
+    next: document.getElementById('c-next'),
+    cdown: document.getElementById('c-cdown')
+  };
+  
+  const tDOM = {
+    elapsed: document.getElementById('t-elapsed'),
+    remain: document.getElementById('t-remain'),
+    prog: document.getElementById('t-prog'),
+    progPct: document.getElementById('t-prog-pct'),
+    sets: document.getElementById('t-sets'),
+    next: document.getElementById('t-next'),
+    cdown: document.getElementById('t-cdown')
+  };
+
+  // Build Challenge seq track and rep dots once
+  const cDotsRow = document.getElementById('c-dots');
+  if (cDotsRow) {
+    for (let i = 1; i <= C_MAX_REPS; i++) {
+      const d = document.createElement('div');
+      d.className = 'rdot';
+      d.id = 'rdot-' + i;
+      cDotsRow.appendChild(d);
+    }
+  }
+
+  const cTrack = document.getElementById('c-seq');
+  if (cTrack) {
+    C_SEQ.forEach((cue, i) => {
+      const b = document.createElement('div');
+      b.className = 'sblk t-' + cue.t;
+      b.id = 'cs-' + i;
+      b.textContent = cue.t.substring(0, 3).toUpperCase();
+      b.style.width = Math.max(26, cue.d * 8) + 'px';
+      cTrack.appendChild(b);
+    });
+  }
+
+  // Build drill cards
+  const grid = document.getElementById('drillGrid');
+  if (grid) {
+    DRILLS.forEach((dr) => {
+      const card = document.createElement('div');
+      card.className = 'dcard' + (dr.id === 'iso' ? ' sel' : '');
+      card.id = 'dc-' + dr.id;
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      
+      const colors = { iso:'var(--hold)', dead:'var(--dead)', endure:'var(--up)', ramp:'var(--hold)' };
+      card.innerHTML =
+        `<div class="dcard-title" style="color:${colors[dr.id]||'var(--text)'}">${dr.title}</div>
+         <div class="dcard-desc">${dr.desc}</div>
+         <span class="diff diff-${dr.diff}">${['','Easy','Medium','Hard'][dr.diff]}</span>`;
+         
+      card.addEventListener('click', () => selectDrill(dr.id));
+      card.addEventListener('keydown', (e) => { 
+        if (e.key === 'Enter' || e.key === ' ') selectDrill(dr.id); 
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  // Theme support
+  document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+  // Wiring audio
+  document.getElementById('c-audioBtn').addEventListener('click', cycleAudio);
+  document.getElementById('t-audioBtn').addEventListener('click', cycleAudio);
+
+  // Challenge Control wiring
+  document.getElementById('c-startBtn').addEventListener('click', cStart);
+  document.getElementById('c-pauseBtn').addEventListener('click', cPause);
+  document.getElementById('c-deathBtn').addEventListener('click', cDeath);
+  document.getElementById('c-resetBtn').addEventListener('click', cReset);
+
+  // Training Control wiring
+  document.getElementById('t-startBtn').addEventListener('click', tStart);
+  document.getElementById('t-pauseBtn').addEventListener('click', tPause);
+  document.getElementById('t-resetBtn').addEventListener('click', tReset);
+
+  // Finish overlay closes
+  document.getElementById('c-fin-again').addEventListener('click', () => { cReset(); document.getElementById('c-fin').classList.remove('show'); });
+  document.getElementById('c-fin-close').addEventListener('click', () => document.getElementById('c-fin').classList.remove('show'));
+  document.getElementById('t-fin-again').addEventListener('click', () => { tReset(); document.getElementById('t-fin').classList.remove('show'); });
+  document.getElementById('t-fin-close').addEventListener('click', () => document.getElementById('t-fin').classList.remove('show'));
+
+  // Tab switching
+  const tabs = document.querySelectorAll('[role="tab"]');
+  const panels = document.querySelectorAll('[role="tabpanel"]');
+  
+  const switchTab = (idToActivate) => {
+    tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
+    panels.forEach(p => p.classList.remove('active'));
+    
+    document.getElementById(`tb-${idToActivate}`).setAttribute('aria-selected', 'true');
+    document.getElementById(`panel-${idToActivate}`).classList.add('active');
+  };
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      const mode = e.currentTarget.id.replace('tb-', '');
+      switchTab(mode);
+    });
+  });
+
+  // initial load
+  initChallenge(cDOM);
+  initTraining(tDOM);
+  updateAudioBtns();
+
+  // Service Worker Registration
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => console.log('[Service Worker] Registered', reg.scope))
+        .catch((err) => console.log('[Service Worker] Registration failed', err));
+    });
+  }
+});

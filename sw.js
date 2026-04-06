@@ -1,9 +1,18 @@
-const CACHE_NAME = 'sally-v1.14';
+const CACHE_NAME = 'sally-v1.16';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './styles.css',
-  './app.js',
+  './js/main.js',
+  './js/utils.js',
+  './js/wakeLock.js',
+  './js/flash.js',
+  './js/theme.js',
+  './js/audio.js',
+  './js/challengeData.js',
+  './js/challenge.js',
+  './js/drills.js',
+  './js/training.js',
   './manifest.json',
   './icon.svg',
   './favicon.png',

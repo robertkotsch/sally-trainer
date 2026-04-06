@@ -692,6 +692,8 @@ body[class*="flash-"] .bottom-section {
 body.flash-up   { background: var(--up) !important; transition: background 0s !important; }
 body.flash-down { background: var(--down) !important; transition: background 0s !important; }
 body.flash-hold { background: var(--hold) !important; transition: background 0s !important; }
+body.flash-dead { background: var(--dead) !important; transition: background 0s !important; }
+body.flash-rest { background: var(--rest) !important; transition: background 0s !important; }
 
 /* In flash mode, force monochromatic stark white/translucent accents for highest possible contrast */
 body[class*="flash-"] .cmd-box[class*="s-"] { border-color: var(--border); }
