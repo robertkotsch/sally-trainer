@@ -198,10 +198,6 @@ const tHardReset = () => {
 };
 
 export const tReset = () => {
-  if (t_running && !t_paused && confirm("Are you sure you want to end this drill?")) {
-    tFinish(false);
-    return;
-  }
   tHardReset();
   if (Object.keys(t_config).length) tShowPreview();
 };

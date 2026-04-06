@@ -107,6 +107,9 @@ document.addEventListener("DOMContentLoaded", () => {
     
     document.getElementById(`tb-${idToActivate}`).setAttribute('aria-selected', 'true');
     document.getElementById(`panel-${idToActivate}`).classList.add('active');
+    
+    // Ensure any running full-screen flash effects are cleared when switching modes
+    import('./flash.js').then(module => module.clearFlash());
   };
 
   tabs.forEach(tab => {

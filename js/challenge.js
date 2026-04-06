@@ -229,9 +229,6 @@ export const cDeath = () => {
 };
 
 export const cReset = () => {
-  if (c_running && !c_paused && !confirm("Are you sure you want to stop? (No best progress will be saved)")) {
-    return;
-  }
 
   c_running = false;
   clearFlash();
