@@ -47,46 +47,51 @@
   <!-- ═══ CHALLENGE PANEL ═══ -->
   <div class="panel active" id="panel-challenge" role="tabpanel" aria-labelledby="tb-challenge">
   
-    <div class="cmd-box" id="c-box">
-      <div class="cmd-label" id="c-lbl" aria-live="polite">READY</div>
-      <div class="cmd-sub"   id="c-sub" aria-live="polite">Press Start to begin</div>
-    </div>
-  
-    <div class="cdown-wrap" aria-hidden="true">
-      <div class="cdown-track"><div class="cdown-fill" id="c-cdown"></div></div>
-      <div class="next-lbl" id="c-next">&nbsp;</div>
-    </div>
-  
-    <div class="pct-wrap">
-      <div class="main-pct" id="c-prog-pct" aria-hidden="true">0%</div>
-      <div class="pct-highscore-wrap">
-        <div class="pct-highscore" id="c-highscore">BEST: 0</div>
+    <div class="top-section">
+      <div class="cmd-box" id="c-box">
+        <div class="cmd-label" id="c-lbl" aria-live="polite">READY</div>
+        <div class="cmd-sub"   id="c-sub" aria-live="polite">Press Start to begin</div>
       </div>
-    </div>
+    
+      <div class="cdown-wrap" aria-hidden="true">
+        <div class="cdown-track"><div class="cdown-fill" id="c-cdown"></div></div>
+        <div class="next-lbl" id="c-next">&nbsp;</div>
+      </div>
+    
+      <div class="pct-wrap">
+        <div class="main-pct" id="c-prog-pct" aria-hidden="true">0%</div>
+        <div class="pct-highscore-wrap">
+          <div class="pct-highscore" id="c-highscore">BEST: 0</div>
+        </div>
+      </div>
 
-    <div class="prog-track" role="progressbar" aria-label="Challenge Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div class="prog-fill" id="c-prog"></div>
+      <div class="prog-track" role="progressbar" aria-label="Challenge Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="prog-fill" id="c-prog"></div>
+      </div>
+    
+      <div class="timer-row">
+        <div class="t-block"><div class="t-val" id="c-elapsed">0:00</div><div class="t-lbl">Elapsed</div></div>
+        <div class="t-block"><div class="t-val" id="c-reps">0 / 30</div><div class="t-lbl">Reps</div></div>
+        <div class="t-block"><div class="t-val" id="c-remain">3:28</div><div class="t-lbl">Remaining</div></div>
+      </div>
+    
+      <div class="rep-row" id="c-dots" aria-hidden="true"></div>
     </div>
   
-    <div class="timer-row">
-      <div class="t-block"><div class="t-val" id="c-elapsed">0:00</div><div class="t-lbl">Elapsed</div></div>
-      <div class="t-block"><div class="t-val" id="c-reps">0 / 30</div><div class="t-lbl">Reps</div></div>
-      <div class="t-block"><div class="t-val" id="c-remain">3:28</div><div class="t-lbl">Remaining</div></div>
-    </div>
   
-    <div class="rep-row" id="c-dots" aria-hidden="true"></div>
-  
-    <div class="seq-wrap">
-      <div class="seq-title">Cue Sequence</div>
-      <div class="seq-track" id="c-seq" aria-hidden="true"></div>
-    </div>
-  
-    <div class="btn-row">
-      <button class="btn btn-go"  id="c-startBtn">Start</button>
-      <button class="btn btn-pause" id="c-pauseBtn" style="display:none;">Pause</button>
-      <button class="btn btn-death" id="c-deathBtn" style="display:none;">☠️ DEATH</button>
-      <button class="btn btn-off" id="c-resetBtn" style="display:none;">Reset</button>
-      <button class="btn btn-off" id="c-audioBtn" aria-label="Toggle audio">🔇</button>
+    <div class="bottom-section">
+      <div class="seq-wrap">
+        <div class="seq-title">Cue Sequence</div>
+        <div class="seq-track" id="c-seq" aria-hidden="true"></div>
+      </div>
+    
+      <div class="btn-row">
+        <button class="btn btn-go"  id="c-startBtn">Start</button>
+        <button class="btn btn-pause" id="c-pauseBtn" style="display:none;">Pause</button>
+        <button class="btn btn-death" id="c-deathBtn" style="display:none;">☠️ DEATH</button>
+        <button class="btn btn-off" id="c-resetBtn" style="display:none;">Reset</button>
+        <button class="btn btn-off" id="c-audioBtn" aria-label="Toggle audio">🔇</button>
+      </div>
     </div>
   
   </div>
@@ -94,57 +99,61 @@
   <!-- ═══ TRAINING PANEL ═══ -->
   <div class="panel" id="panel-training" role="tabpanel" aria-labelledby="tb-training">
   
-    <div class="drill-grid" id="drillGrid" role="menu" aria-label="Drill Selection"></div>
-  
-    <div class="cfg-panel">
-      <div class="cfg-title" id="cfg-title" aria-live="polite">Settings</div>
-      <div id="cfg-rows"></div>
-    </div>
-  
-    <div class="cmd-box" id="t-box">
-      <div class="cmd-label" id="t-lbl" aria-live="polite">READY</div>
-      <div class="cmd-sub"   id="t-sub" aria-live="polite">Configure and press Start</div>
-    </div>
-  
-    <div class="cdown-wrap" aria-hidden="true">
-      <div class="cdown-track"><div class="cdown-fill" id="t-cdown"></div></div>
-      <div class="next-lbl" id="t-next">&nbsp;</div>
-    </div>
-  
-    <div class="pct-wrap">
-      <div class="main-pct" id="t-prog-pct" aria-hidden="true">0%</div>
-    </div>
+    <div class="top-section">
+      <div class="drill-grid" id="drillGrid" role="menu" aria-label="Drill Selection"></div>
+    
+      <div class="cfg-panel">
+        <div class="cfg-title" id="cfg-title" aria-live="polite">Settings</div>
+        <div id="cfg-rows"></div>
+      </div>
+    
+      <div class="cmd-box" id="t-box">
+        <div class="cmd-label" id="t-lbl" aria-live="polite">READY</div>
+        <div class="cmd-sub"   id="t-sub" aria-live="polite">Configure and press Start</div>
+      </div>
+    
+      <div class="cdown-wrap" aria-hidden="true">
+        <div class="cdown-track"><div class="cdown-fill" id="t-cdown"></div></div>
+        <div class="next-lbl" id="t-next">&nbsp;</div>
+      </div>
+    
+      <div class="pct-wrap">
+        <div class="main-pct" id="t-prog-pct" aria-hidden="true">0%</div>
+      </div>
 
-    <div class="prog-track" role="progressbar" aria-label="Training Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <div class="prog-fill" id="t-prog"></div>
+      <div class="prog-track" role="progressbar" aria-label="Training Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="prog-fill" id="t-prog"></div>
+      </div>
+    
+      <div class="timer-row">
+        <div class="t-block"><div class="t-val" id="t-elapsed">0:00</div><div class="t-lbl">Elapsed</div></div>
+        <div class="t-block"><div class="t-val" id="t-sets">0 / —</div><div class="t-lbl">Set</div></div>
+        <div class="t-block"><div class="t-val" id="t-remain">—</div><div class="t-lbl">Remaining</div></div>
+      </div>
+    
+      <div class="pip-row" id="t-pips" aria-hidden="true"></div>
     </div>
   
-    <div class="timer-row">
-      <div class="t-block"><div class="t-val" id="t-elapsed">0:00</div><div class="t-lbl">Elapsed</div></div>
-      <div class="t-block"><div class="t-val" id="t-sets">0 / —</div><div class="t-lbl">Set</div></div>
-      <div class="t-block"><div class="t-val" id="t-remain">—</div><div class="t-lbl">Remaining</div></div>
-    </div>
-  
-    <div class="pip-row" id="t-pips" aria-hidden="true"></div>
-  
-    <div class="seq-wrap">
-      <div class="seq-title">Drill Sequence</div>
-      <div class="seq-track" id="t-seq" aria-hidden="true"></div>
-    </div>
-  
-    <div class="legend" aria-hidden="true">
-      <div class="leg-item"><div class="leg-dot" style="background:var(--up)"></div>Up</div>
-      <div class="leg-item"><div class="leg-dot" style="background:var(--down)"></div>Down</div>
-      <div class="leg-item"><div class="leg-dot" style="background:var(--hold)"></div>Hold</div>
-      <div class="leg-item"><div class="leg-dot" style="background:var(--dead)"></div>Dead-Stop</div>
-      <div class="leg-item"><div class="leg-dot" style="background:var(--rest)"></div>Rest</div>
-    </div>
-  
-    <div class="btn-row">
-      <button class="btn btn-go"  id="t-startBtn">Start Drill</button>
-      <button class="btn btn-pause" id="t-pauseBtn" style="display:none;">Pause</button>
-      <button class="btn btn-off" id="t-resetBtn" style="display:none;">Reset</button>
-      <button class="btn btn-off" id="t-audioBtn" aria-label="Toggle audio">🔇</button>
+    <div class="bottom-section">
+      <div class="seq-wrap">
+        <div class="seq-title">Drill Sequence</div>
+        <div class="seq-track" id="t-seq" aria-hidden="true"></div>
+      </div>
+    
+      <div class="legend" aria-hidden="true">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--up)"></div>Up</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--down)"></div>Down</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--hold)"></div>Hold</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--dead)"></div>Dead-Stop</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--rest)"></div>Rest</div>
+      </div>
+    
+      <div class="btn-row">
+        <button class="btn btn-go"  id="t-startBtn">Start Drill</button>
+        <button class="btn btn-pause" id="t-pauseBtn" style="display:none;">Pause</button>
+        <button class="btn btn-off" id="t-resetBtn" style="display:none;">Reset</button>
+        <button class="btn btn-off" id="t-audioBtn" aria-label="Toggle audio">🔇</button>
+      </div>
     </div>
   
   </div>

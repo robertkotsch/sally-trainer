@@ -4,13 +4,49 @@ const fmt = (s) => {
   return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 };
 
-const triggerFlash = (color) => {
+// ─── Wake Lock (keeps screen on during workout) ───────────────────────────
+let _wakeLock = null;
+const acquireWakeLock = async () => {
+  if ('wakeLock' in navigator && !_wakeLock) {
+    try { _wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+};
+// Re-acquire after tab becomes visible again (iOS/Android release it on hide)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') acquireWakeLock();
+});
+
+// ─── Full-screen colour flash ──────────────────────────────────────────────
+// The overlay hits 0.82 opacity so it's readable from arm's length on a bench.
+// The body class also forces the whole-page BG so nothing is hidden behind it.
+const FLASH_DURATION_MS = 500; // long enough to register in peripheral vision
+const BODY_FLASH_CLASSES = ['flash-up', 'flash-down', 'flash-hold'];
+let _bodyFlashTimer = null;
+
+const triggerFlash = (color, type) => {
   const f = document.getElementById('flash');
   if (!f) return;
+
+  // Clear any inline opacity so the `forwards` fill has sole control
+  f.style.opacity = '';
   f.style.background = color;
   f.style.animation = 'none';
-  f.offsetWidth; // reflow
-  f.style.animation = 'flashOut 0.35s forwards';
+  f.offsetWidth; // force reflow so animation restarts cleanly
+  f.style.animation = `flashOut ${FLASH_DURATION_MS}ms forwards`;
+
+  // Body background: instant colour change, persists until clearFlash()
+  clearTimeout(_bodyFlashTimer);
+  document.body.classList.remove(...BODY_FLASH_CLASSES);
+  if (type) document.body.classList.add('flash-' + type);
+};
+
+// Clear the flash overlay when no session is active
+const clearFlash = () => {
+  const f = document.getElementById('flash');
+  if (!f) return;
+  f.style.animation = 'none';
+  f.style.opacity = '0';
+  document.body.classList.remove(...BODY_FLASH_CLASSES);
 };
 
 const vibrate = (pattern) => {
@@ -356,7 +392,7 @@ const cLoop = (ts) => {
               : 'Stay down — isometric hold');
               
     setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', cue.t, C_LABELS[cue.t], sub);
-    triggerFlash({ up:'var(--up)', down:'var(--down)', hold:'var(--hold)' }[cue.t]);
+    triggerFlash({ up:'var(--up)', down:'var(--down)', hold:'var(--hold)' }[cue.t], cue.t);
     triggerAudio(cue.t);
     vibrate(cue.t === 'up' ? [50] : cue.t === 'down' ? [50, 50] : [100]);
     
@@ -388,10 +424,11 @@ const cLoop = (ts) => {
 };
 
 const cFinish = (survived) => {
-  c_running = false; 
+  c_running = false;
   cancelAnimationFrame(c_raf);
   c_pauseTime = null;
   c_elapsedOffset = 0;
+  clearFlash();
   
   const doneReps = survived ? C_MAX_REPS : cGetReps();
   if (survived) c_currentPct = 100;
@@ -451,6 +488,7 @@ const cStart = () => {
   document.getElementById('c-resetBtn').style.display = 'inline-block';
   
   try { getAudioCtx().resume(); } catch(e) {}
+  acquireWakeLock();  // keep screen on for the workout
   
   c_raf = requestAnimationFrame(executeChallengeCountdown);
 };
@@ -478,53 +516,42 @@ const cDeath = () => {
 };
 
 const cReset = () => {
-  if (c_running && !c_paused && confirm("Are you sure you want to stop? (No best progress will be saved)")) {
-    c_running = false; 
-    c_paused = false;
-    c_countingDown = false;
-    cancelAnimationFrame(c_raf); 
-    c_idx = -1; 
-    c_start = null;
-    document.getElementById('c-startBtn').disabled = false;
-    document.getElementById('c-pauseBtn').style.display = 'none';
-    document.getElementById('c-deathBtn').style.display = 'none';
-    document.getElementById('c-resetBtn').style.display = 'none';
-    cUpdateDots(0);
-    setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', 'rest', 'READY', 'Bring Sally Up');
-    cDOM.reps.textContent = '0 / ' + C_MAX_REPS;
-    cDOM.elapsed.textContent = '0:00';
-    cDOM.remain.textContent = fmt(C_TOTAL);
-    cDOM.prog.style.width = '0%';
-    cDOM.progPct.textContent = '0%';
-    c_currentPct = 0;
-    return;
+  if (c_running && !c_paused && !confirm("Are you sure you want to stop? (No best progress will be saved)")) {
+    return; // user cancelled confirm
   }
-  
-  if (c_running && !c_paused) return; // cancelled confirm
-  
-  c_running = false; 
+
+  // Stop everything
+  c_running = false;
+  clearFlash();
   c_paused = false;
   c_countingDown = false;
-  cancelAnimationFrame(c_raf); 
-  c_idx = -1; 
+  cancelAnimationFrame(c_raf);
+  c_idx = -1;
   c_start = null;
   c_elapsedOffset = 0;
-  
+  c_currentPct = 0;
+
+  // Reset button visibility
   document.getElementById('c-startBtn').disabled = false;
   document.getElementById('c-pauseBtn').style.display = 'none';
+  document.getElementById('c-deathBtn').style.display = 'none';
   document.getElementById('c-resetBtn').style.display = 'none';
-  
+
+  // Dismiss finish overlay if shown
+  document.getElementById('c-fin').classList.remove('show');
+
+  // Reset display
   setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', '', 'READY', 'Press Start to begin');
-  cDOM.elapsed.textContent = '0:00';
-  cDOM.remain.textContent  = fmt(C_TOTAL);
-  cDOM.reps.textContent    = '0 / ' + C_MAX_REPS;
-  cDOM.prog.style.width    = '0%';
-  cDOM.progPct.textContent = '0%';
+  cDOM.elapsed.textContent   = '0:00';
+  cDOM.remain.textContent    = fmt(C_TOTAL);
+  cDOM.reps.textContent      = '0 / ' + C_MAX_REPS;
+  cDOM.prog.style.width      = '0%';
+  cDOM.progPct.textContent   = '0%';
   cDOM.cdown.style.transform = 'scaleX(1)';
-  cDOM.next.textContent    = '\u00a0';
-  
+  cDOM.next.textContent      = '\u00a0';
+
   cUpdateDots(0);
-  
+
   if (cDOM.seqBlocks) {
     Array.from(cDOM.seqBlocks).forEach((b) => {
       b.classList.remove('active', 'passed');
@@ -805,15 +832,16 @@ const tShowPreview = () => {
 };
 
 const tHardReset = () => {
-  t_running = false; 
+  t_running = false;
   t_paused = false;
   t_countingDown = false;
-  cancelAnimationFrame(t_raf); 
-  t_idx = -1; 
-  t_start = null; 
+  cancelAnimationFrame(t_raf);
+  t_idx = -1;
+  t_start = null;
   t_seq = [];
   t_total = 0;
   t_elapsedOffset = 0;
+  clearFlash();
   
   document.getElementById('t-startBtn').disabled = false;
   document.getElementById('t-pauseBtn').style.display = 'none';
@@ -925,10 +953,11 @@ const tLoop = (ts) => {
 };
 
 const tFinish = (completed) => {
-  t_running = false; 
+  t_running = false;
   cancelAnimationFrame(t_raf);
   t_pauseTime = null;
   t_elapsedOffset = 0;
+  clearFlash();
   
   const sets  = countSets(t_seq);
   document.getElementById('t-startBtn').disabled = false;

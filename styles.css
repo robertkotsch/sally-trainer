@@ -73,18 +73,27 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg:      #f4f4f5;
-  --surface: #ffffff;
-  --surface2:#e4e4e7;
-  --border:  #d1d5db;
+  --base-bg:      #f4f4f5;
+  --base-surface: #ffffff;
+  --base-surface2:#e4e4e7;
+  --base-border:  #d1d5db;
+  --base-text:    #111111;
+  --base-muted:   #555555;
+  --base-muted2:  #9ca3af;
+
+  --bg:      var(--base-bg);
+  --surface: var(--base-surface);
+  --surface2:var(--base-surface2);
+  --border:  var(--base-border);
+  --text:    var(--base-text);
+  --muted:   var(--base-muted);
+  --muted2:  var(--base-muted2);
+
   --up:      #059669;
   --down:    #dc2626;
   --hold:    #d97706;
   --dead:    #2563eb;
   --rest:    #6b7280;
-  --text:    #111111;
-  --muted:   #555555;
-  --muted2:  #9ca3af;
   
   /* Difficulty colors */
   --diff-easy-bg: #ccffcc;
@@ -96,18 +105,19 @@
 }
 
 :root[data-theme="dark"] {
-  --bg:      #121212;
-  --surface: #1e1e1e;
-  --surface2:#2c2c2c;
-  --border:  #3f3f46;
+  --base-bg:      #121212;
+  --base-surface: #1e1e1e;
+  --base-surface2:#2c2c2c;
+  --base-border:  #3f3f46;
+  --base-text:    #f4f4f5;
+  --base-muted:   #a1a1aa;
+  --base-muted2:  #71717a;
+
   --up:      #10b981;
   --down:    #ef4444;
   --hold:    #f59e0b;
   --dead:    #3b82f6;
   --rest:    #9ca3af;
-  --text:    #f4f4f5;
-  --muted:   #a1a1aa;
-  --muted2:  #71717a;
   
   --diff-easy-bg: rgba(16, 185, 129, 0.15);
   --diff-easy-fg: #34d399;
@@ -119,18 +129,19 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg:      #121212;
-    --surface: #1e1e1e;
-    --surface2:#2c2c2c;
-    --border:  #3f3f46;
+    --base-bg:      #121212;
+    --base-surface: #1e1e1e;
+    --base-surface2:#2c2c2c;
+    --base-border:  #3f3f46;
+    --base-text:    #f4f4f5;
+    --base-muted:   #a1a1aa;
+    --base-muted2:  #71717a;
+
     --up:      #10b981;
     --down:    #ef4444;
     --hold:    #f59e0b;
     --dead:    #3b82f6;
     --rest:    #9ca3af;
-    --text:    #f4f4f5;
-    --muted:   #a1a1aa;
-    --muted2:  #71717a;
     
     --diff-easy-bg: rgba(16, 185, 129, 0.15);
     --diff-easy-fg: #34d399;
@@ -219,6 +230,7 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  flex-grow: 1;
 }
 .app-wrap > * {
   min-width: 0;
@@ -226,6 +238,9 @@ h1 {
 main {
   width: 100%;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
 }
 
 /* TAB NAV */
@@ -256,8 +271,26 @@ main {
 .tab-btn[aria-selected="true"] { background: var(--surface2); color: var(--text); }
 
 /* PANELS */
-.panel { display: none; width: 100%; flex-direction: column; align-items: stretch; }
+.panel { display: none; width: 100%; flex-direction: column; align-items: stretch; flex-grow: 1; }
 .panel.active { display: flex; }
+
+/* LAYOUT SECTIONS */
+.bottom-section {
+  position: relative;
+  z-index: 10000;
+  background: var(--bg);
+  /* Expand full width outside wrapping 540px constraint */
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  padding-left: calc(50vw - 50%);
+  padding-right: calc(50vw - 50%);
+  /* Stretch to bottom padding */
+  margin-bottom: calc(-1 * max(48px, env(safe-area-inset-bottom)));
+  padding-bottom: max(48px, env(safe-area-inset-bottom));
+  padding-top: 18px;
+  flex-grow: 1;
+  transition: background 0.3s, color 0.3s;
+}
 
 /* COMMAND BOX */
 .cmd-box {
@@ -448,7 +481,7 @@ main {
   display: flex;
   gap: 3px;
   overflow-x: auto;
-  padding-bottom: 5px;
+  padding: 12px 6px;
   scroll-behavior: smooth;
 }
 .seq-track::-webkit-scrollbar { height: 3px; }
@@ -467,15 +500,15 @@ main {
   opacity: 0.35;
   transition: opacity 0.25s, transform 0.2s;
   color: #000;
-  padding: 0 4px;
-  min-width: 26px;
+  padding: 0 12px;
+  min-width: 40px;
 }
 .sblk.t-up   { background: var(--up); }
 .sblk.t-down { background: var(--down); }
 .sblk.t-hold { background: var(--hold); }
 .sblk.t-dead { background: var(--dead); color: #ffffff; }
 .sblk.t-rest { background: var(--rest); }
-.sblk.active { opacity: 1; transform: scaleY(1.25); }
+.sblk.active { opacity: 1; transform: scaleY(1.25); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
 .sblk.passed { opacity: 0.25; }
 
 /* BUTTONS */
@@ -618,9 +651,60 @@ main {
 .leg-item { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--text); letter-spacing: 0.07em; text-transform: uppercase; }
 .leg-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
 
-/* FLASH */
-.flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 100; }
-@keyframes flashOut { 0%{opacity:0.18} 100%{opacity:0} }
+/* FLASH — full-screen brutal cue visible across a noisy gym */
+.flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 9999;         /* above everything */
+  mix-blend-mode: normal;
+}
+
+/* Punch hard on cue change, then vanish so the UI stays crisp */
+@keyframes flashOut {
+  0%   { opacity: 0.85; }
+  30%  { opacity: 0.60; }   /* stays punchy for ~150ms */
+  100% { opacity: 0; }      /* vanishes to let the body BG shine through clearly */
+}
+
+/* Ensure UI elements remain highly legible when the background is intensely coloured */
+body[class*="flash-"] {
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.85);
+  --muted2: rgba(255, 255, 255, 0.6);
+  --border: rgba(255, 255, 255, 0.25);
+  --surface: rgba(0, 0, 0, 0.25); 
+  --surface2: rgba(0, 0, 0, 0.15);
+}
+
+/* Revert text and background styling specifically for the visually isolated bottom UI section */
+body[class*="flash-"] .bottom-section {
+  --text: var(--base-text);
+  --muted: var(--base-muted);
+  --muted2: var(--base-muted2);
+  --border: var(--base-border);
+  --surface: var(--base-surface);
+  --surface2: var(--base-surface2);
+}
+
+/* Body-level background flash using theme variables instead of hardcoded colours */
+body.flash-up   { background: var(--up) !important; transition: background 0s !important; }
+body.flash-down { background: var(--down) !important; transition: background 0s !important; }
+body.flash-hold { background: var(--hold) !important; transition: background 0s !important; }
+
+/* In flash mode, force monochromatic stark white/translucent accents for highest possible contrast */
+body[class*="flash-"] .cmd-box[class*="s-"] { border-color: var(--border); }
+body[class*="flash-"] .cmd-box[class*="s-"]::before { background: var(--text); opacity: 0.05; }
+body[class*="flash-"] .cmd-box[class*="s-"] .cmd-label { color: var(--text); }
+body[class*="flash-"] .prog-fill { background: var(--text); box-shadow: 0 0 8px rgba(255,255,255,0.4); }
+body[class*="flash-"] .pct-highscore { color: var(--text); }
+
+body[class*="flash-"] .rdot.done,
+body[class*="flash-"] .rdot.current {
+    background: var(--text);
+    box-shadow: 0 0 6px rgba(255,255,255,0.4);
+}
 
 /* FINISH OVERLAY */
 .fin-overlay {
