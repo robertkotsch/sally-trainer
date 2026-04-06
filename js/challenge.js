@@ -120,9 +120,9 @@ const cLoop = (ts) => {
     triggerAudio(cue.t);
     vibrate(cue.t === 'up' ? [50] : cue.t === 'down' ? [50, 50] : [100]);
     
-    const done = cGetReps();
-    cDOM.reps.textContent = done + ' / ' + C_MAX_REPS;
-    cUpdateDots(done);
+    const curr = cGetReps();
+    cDOM.reps.textContent = curr + ' / ' + C_MAX_REPS;
+    cUpdateDots(curr - 1);
     
     const next = C_SEQ[idx + 1];
     cDOM.next.textContent = next
@@ -154,7 +154,8 @@ export const cFinish = (survived) => {
   clearFlash();
   document.getElementById('pause-overlay').classList.remove('show');
   
-  const doneReps = survived ? C_MAX_REPS : cGetReps();
+  const curr = cGetReps();
+  const doneReps = survived ? C_MAX_REPS : (curr > 0 ? curr - 1 : 0);
   if (survived) c_currentPct = 100;
   
   if (c_currentPct > c_highscore) {
@@ -280,7 +281,7 @@ export const cReset = () => {
   cDOM.cdown.style.transform = 'scaleX(1)';
   cDOM.next.textContent      = '\u00a0';
 
-  cUpdateDots(0);
+  cUpdateDots(-1);
 
   if (cDOM.seqBlocks) {
     Array.from(cDOM.seqBlocks).forEach((b) => {

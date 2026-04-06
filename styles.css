@@ -193,26 +193,27 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   transition: background 0.3s, color 0.3s;
 }
 
 h1 {
   font-family: 'Teko', sans-serif;
-  font-size: clamp(2.5rem, 8vw, 4.5rem);
-  letter-spacing: 0.04em;
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   text-align: center;
   line-height: 0.9;
-  margin-bottom: 2px;
+  margin-bottom: 10px;
 }
 .subtitle {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text);
-  letter-spacing: 0.18em;
+  letter-spacing: 0.15em;
   text-align: center;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
   text-transform: uppercase;
+  padding: 0 16px;
 }
 
 .app-wrap {
@@ -243,15 +244,15 @@ main {
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
   width: 100%;
 }
 .tab-btn {
   flex: 1;
-  padding: 11px 8px;
+  padding: 14px 8px;
   font-family: 'Share Tech Mono', monospace;
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   background: transparent;
   color: var(--muted);
@@ -262,7 +263,7 @@ main {
   font-weight: 600;
 }
 .tab-btn:last-child { border-right: none; }
-.tab-btn[aria-selected="true"] { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+.tab-btn[aria-selected="true"] { background: rgba(255, 255, 255, 0.08); color: var(--text); }
 
 /* PANELS */
 .panel { display: none; width: 100%; flex-direction: column; align-items: stretch; flex-grow: 1; }
@@ -279,9 +280,9 @@ main {
   padding-left: calc(50vw - 50%);
   padding-right: calc(50vw - 50%);
   /* Stretch to bottom padding */
-  margin-bottom: calc(-1 * max(24px, env(safe-area-inset-bottom)));
-  padding-bottom: max(24px, env(safe-area-inset-bottom));
-  padding-top: 12px;
+  margin-bottom: calc(-1 * max(32px, env(safe-area-inset-bottom)));
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+  padding-top: 16px;
   flex-grow: 1;
   transition: background 0.3s, color 0.3s;
 }
@@ -289,7 +290,8 @@ main {
 /* COMMAND BOX */
 .cmd-box {
   width: 100%;
-  height: 120px;
+  min-height: 140px;
+  padding: 16px;
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -313,21 +315,26 @@ main {
 }
 .cmd-label {
   font-family: 'Teko', sans-serif;
-  font-size: 6rem;
-  line-height: 1;
+  font-size: clamp(3rem, 15vw, 5.5rem);
+  line-height: 0.8;
   text-transform: uppercase;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
   color: var(--muted);
   transition: all 0.2s;
+  text-align: center;
+  width: 100%;
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .cmd-sub {
-  font-size: 0.82rem;
-  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text);
-  margin-top: 8px;
+  margin-top: 10px;
   text-align: center;
-  padding: 0 12px;
+  padding: 0 20px;
 }
 
 /* State theming without !important by increasing specificity */
@@ -385,12 +392,13 @@ main {
 .main-pct {
   grid-column: 2;
   font-family: 'Teko', sans-serif;
-  font-size: 6rem;
+  font-size: clamp(4rem, 15vw, 6rem);
   color: var(--text);
-  line-height: 0.9;
+  line-height: 0.85;
   text-align: center;
   letter-spacing: 2px;
   text-transform: uppercase;
+  padding: 0 10px;
 }
 .pct-highscore-wrap {
   grid-column: 3;
@@ -428,13 +436,13 @@ main {
   border-color: var(--muted);
 }
 .prog-track {
-  width: 100%;
-  height: 4px;
+  width: calc(100% - 10px);
+  margin: 0 auto 16px auto;
+  height: 6px;
   background: var(--border);
-  border-radius: 2px;
+  border-radius: 3px;
   overflow: hidden;
   position: relative;
-  margin-bottom: 12px;
 }
 .prog-fill {
   height: 100%;
@@ -454,18 +462,19 @@ main {
 .t-block { display: flex; flex-direction: column; align-items: center; position: relative; }
 .t-val {
   font-family: 'Teko', sans-serif;
-  font-size: 2.8rem;
+  font-size: clamp(2rem, 10vw, 2.8rem);
   letter-spacing: 1px;
   line-height: 0.8;
   color: var(--text);
   text-transform: uppercase;
 }
 .t-lbl {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--muted);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  margin-top: 3px;
+  margin-top: 5px;
+  padding: 0 4px;
 }
 
 /* REP DOTS */
@@ -489,17 +498,18 @@ main {
 /* SEQUENCE TRACK */
 .seq-wrap { width: 100%; margin-bottom: 12px; position: relative;}
 .seq-title {
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
   color: var(--text);
   text-transform: uppercase;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
+  padding: 0 4px;
 }
 .seq-track {
   display: flex;
-  gap: 3px;
+  gap: 4px;
   overflow-x: auto;
-  padding: 8px 6px;
+  padding: 12px 10px;
   scroll-behavior: smooth;
 }
 .seq-track::-webkit-scrollbar { height: 3px; }
@@ -589,14 +599,14 @@ main {
 .drill-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 12px;
   width: 100%;
-  margin-bottom: 18px;
+  margin-bottom: 24px;
 }
 .dcard {
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 13px 12px;
+  padding: 16px 16px;
   cursor: pointer;
   background: rgba(22, 22, 24, 0.9);
   transition: border-color 0.15s, background 0.3s;
@@ -635,7 +645,7 @@ main {
   background: rgba(22, 22, 24, 0.9);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 14px;
+  padding: 16px 20px;
   margin-bottom: 14px;
   box-shadow: 0 1px 4px rgba(0,0,0,0.06);
   transition: background 0.3s;
@@ -734,6 +744,21 @@ main {
   0%   { opacity: 0.85; }
   30%  { opacity: 0.60; }   /* stays punchy for ~150ms */
   100% { opacity: 0; }      /* vanishes to let the body BG shine through clearly */
+}
+
+/* SHIFT FLASH — hard, white, short flash over the UI */
+.shift-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3; /* Just above pause-overlay, but below app-wrap (z-index 10) so the bottom section covers it */
+  background: #ffffff;
+}
+
+@keyframes shiftFlashOut {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 /* Ensure UI elements remain highly legible when the background is intensely coloured */
