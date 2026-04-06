@@ -74,7 +74,7 @@
 
 :root {
   /* High-contrast backgrounds for readability */
-  --bg-app:   #0a0a0b;   /* Near-Black (Reduces screen glare) */
+  --bg-app:   #131212;   /* Near-Black (Reduces screen glare) */
   --bg-card:  #161618;   /* Subtle Elevation */
 
   /* The 2001 Moby Accents */
@@ -805,7 +805,7 @@ body[class*="flash-"] .rdot.current {
 .fin-overlay {
   display: none;
   position: fixed; inset: 0;
-  background: rgba(0,0,0,0.88);
+  background: rgba(0,0,0,0.98);
   z-index: 200;
   flex-direction: column;
   align-items: center;

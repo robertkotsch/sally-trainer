@@ -105,7 +105,13 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById('t-fin-close').addEventListener('click', () => document.getElementById('t-fin').classList.remove('show'));
 
   // Info overlay
-  document.getElementById('info-btn').addEventListener('click', () => document.getElementById('info-modal').classList.add('show'));
+  document.getElementById('info-btn').addEventListener('click', () => {
+    fetch('sw.js').then(r => r.text()).then(txt => {
+      const m = txt.match(/CACHE_NAME\s*=\s*'sally-v([\d.]+)'/);
+      document.getElementById('info-version').textContent = m ? 'v' + m[1] : '';
+    }).catch(() => {});
+    document.getElementById('info-modal').classList.add('show');
+  });
   document.getElementById('info-close').addEventListener('click', () => document.getElementById('info-modal').classList.remove('show'));
 
   // Tab switching
