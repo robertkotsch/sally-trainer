@@ -114,6 +114,53 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.getElementById('info-close').addEventListener('click', () => document.getElementById('info-modal').classList.remove('show'));
 
+  // Manual update check from info modal
+  document.getElementById('info-update-btn').addEventListener('click', () => {
+    const btn = document.getElementById('info-update-btn');
+    btn.disabled = true;
+    btn.textContent = 'Checking…';
+
+    navigator.serviceWorker.getRegistration().then((reg) => {
+      if (!reg) {
+        btn.textContent = 'No Service Worker';
+        setTimeout(() => { btn.textContent = 'Check for Updates'; btn.disabled = false; }, 2000);
+        return;
+      }
+
+      // If there's already a waiting worker, activate it immediately
+      if (reg.waiting) {
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        return; // controllerchange listener will reload the page
+      }
+
+      // Listen for a new worker arriving from this update() call
+      const onUpdate = () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed') {
+            newWorker.postMessage({ type: 'SKIP_WAITING' });
+            // controllerchange listener will reload the page
+          }
+        });
+      };
+      reg.addEventListener('updatefound', onUpdate, { once: true });
+
+      reg.update().then(() => {
+        // If no new worker was found, let the user know
+        setTimeout(() => {
+          if (!reg.installing && !reg.waiting) {
+            btn.textContent = 'Already up to date';
+            setTimeout(() => { btn.textContent = 'Check for Updates'; btn.disabled = false; }, 2000);
+          }
+        }, 1500);
+      }).catch(() => {
+        btn.textContent = 'Update failed';
+        setTimeout(() => { btn.textContent = 'Check for Updates'; btn.disabled = false; }, 2000);
+      });
+    });
+  });
+
   // Tab switching
   const tabs = document.querySelectorAll('[role="tab"]');
   const panels = document.querySelectorAll('[role="tabpanel"]');
@@ -144,10 +191,26 @@ document.addEventListener("DOMContentLoaded", () => {
   // Service Worker Registration with Update Notification
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
         .then((reg) => {
           console.log('[Service Worker] Registered', reg.scope);
-          
+
+          // Proactively check for SW updates on every visit
+          reg.update().catch(() => {});
+
+          // Also check for a waiting worker that arrived before this page load
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            const toast = document.getElementById('update-toast');
+            const btn = document.getElementById('update-toast-btn');
+            if (toast && btn) {
+              toast.style.display = 'flex';
+              btn.onclick = () => {
+                toast.style.display = 'none';
+                reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+              };
+            }
+          }
+
           // Listen for new service worker waiting to install
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
