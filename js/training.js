@@ -282,6 +282,12 @@ export const tFinish = (completed) => {
   clearFlash();
   document.getElementById('pause-overlay').classList.remove('show');
   const sets  = countSets(t_seq);
+  if (completed) {
+    triggerAudio('done');
+    vibrate([200, 100, 200]);
+    setBoxState('t-box', 't-lbl', 't-sub', 't-cdown', 'up', 'DRILL DONE', `${sets} sets completed`);
+    tDOM.cdown.style.transform = 'scaleX(0)';
+  }
   document.getElementById('t-startBtn').style.display = 'inline-block';
   document.getElementById('t-startBtn').disabled = false;
   document.getElementById('t-pauseBtn').style.display = 'none';

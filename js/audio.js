@@ -17,19 +17,32 @@ window.addEventListener('pagehide', () => {
   }
 });
 
+const playTone = (ctx, freq, startOffset, duration, vol = 0.4) => {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.type = 'sine';
+  const start = ctx.currentTime + startOffset;
+  osc.frequency.setValueAtTime(freq, start);
+  gain.gain.setValueAtTime(vol, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+  osc.start(start);
+  osc.stop(start + duration);
+};
+
 const playBeep = (freq, duration, vol) => {
   try {
+    playTone(getAudioCtx(), freq, 0, duration, vol);
+  } catch(e) {}
+};
+
+const playDoneChime = () => {
+  try {
     const ctx = getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, ctx.currentTime);
-    gain.gain.setValueAtTime(vol || 0.4, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + duration);
+    playTone(ctx, 523.25, 0.0, 0.18, 0.4);
+    playTone(ctx, 659.25, 0.16, 0.18, 0.4);
+    playTone(ctx, 783.99, 0.32, 0.4, 0.45);
   } catch(e) {}
 };
 
@@ -59,6 +72,8 @@ export const triggerAudio = (type) => {
   if (!audioEnabled) return;
   if (audioMode === 'voice' && type !== 'count') {
     speakWord(type === 'dead' ? 'stop' : type);
+  } else if (type === 'done') {
+    playDoneChime();
   } else {
     playBeep(BEEP_FREQS[type] || 440, 0.15);
   }

@@ -153,6 +153,12 @@ export const cFinish = (survived) => {
   c_elapsedOffset = 0;
   clearFlash();
   document.getElementById('pause-overlay').classList.remove('show');
+  if (survived) {
+    triggerAudio('done');
+    vibrate([200, 100, 200]);
+    setBoxState('c-box', 'c-lbl', 'c-sub', 'c-cdown', 'up', 'DONE', `${C_MAX_REPS} Reps · Survived`);
+    cDOM.cdown.style.transform = 'scaleX(0)';
+  }
   
   const curr = cGetReps();
   const doneReps = survived ? C_MAX_REPS : (curr > 0 ? curr - 1 : 0);
